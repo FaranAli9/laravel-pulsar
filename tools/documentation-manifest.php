@@ -7,7 +7,7 @@ use Faran\Pulsar\Internal\Documentation\ManifestException;
 use Faran\Pulsar\Internal\Documentation\ManifestTool;
 use Faran\Pulsar\Internal\Documentation\Repository;
 
-$autoload = dirname(__DIR__).'/vendor/autoload.php';
+$autoload = dirname(__DIR__).DIRECTORY_SEPARATOR.'vendor'.DIRECTORY_SEPARATOR.'autoload.php';
 
 if (! is_file($autoload)) {
     fwrite(STDERR, "Development dependencies are required. Run composer install first.\n");

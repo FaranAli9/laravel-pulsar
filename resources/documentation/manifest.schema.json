@@ -93,12 +93,12 @@
         "repositoryPath": {
             "type": "string",
             "minLength": 1,
-            "pattern": "^(?!/)(?!.*//)(?!.*(?:^|/)(?:\\.|\\.\\.)(?:/|$)).+$"
+            "pattern": "^(?!/)(?![A-Za-z]:/)(?!.*[\\\\\\x00-\\x1F\\x7F])(?!.*//)(?!.*(?:^|/)(?:\\.|\\.\\.)(?:/|$)).+$"
         },
         "httpsUrl": {
             "type": "string",
             "minLength": 9,
-            "pattern": "^https://[^/?#]+(?:/[^?#]*)?$"
+            "pattern": "^https://[^@/?#]+(?:/[^?#]*)?$"
         },
         "layerId": {
             "enum": [
@@ -295,7 +295,7 @@
                     ]
                 },
                 "rootPattern": {
-                    "$ref": "#/$defs/nonEmptyString"
+                    "$ref": "#/$defs/repositoryPath"
                 },
                 "evidence": {
                     "$ref": "#/$defs/pathList"
@@ -343,7 +343,7 @@
             ],
             "properties": {
                 "name": {
-                    "$ref": "#/$defs/nonEmptyString"
+                    "$ref": "#/$defs/identifier"
                 },
                 "description": {
                     "type": "string"
@@ -376,7 +376,7 @@
             ],
             "properties": {
                 "name": {
-                    "$ref": "#/$defs/nonEmptyString"
+                    "$ref": "#/$defs/identifier"
                 },
                 "description": {
                     "type": "string"
@@ -505,7 +505,7 @@
                     "type": "array",
                     "minItems": 1,
                     "items": {
-                        "$ref": "#/$defs/nonEmptyString"
+                        "$ref": "#/$defs/repositoryPath"
                     }
                 },
                 "stubPaths": {
@@ -543,7 +543,7 @@
                     "$ref": "#/$defs/layerId"
                 },
                 "pathPattern": {
-                    "$ref": "#/$defs/nonEmptyString"
+                    "$ref": "#/$defs/repositoryPath"
                 },
                 "command": {
                     "oneOf": [

@@ -44,12 +44,13 @@ final readonly class Repository
     public function read(string $relative): string
     {
         $path = $this->path($relative);
+        $real = realpath($path);
 
-        if (! is_file($path) || is_link($path)) {
+        if ($real === false || $real !== $path || ! is_file($real) || is_link($path)) {
             throw ManifestException::at('/source/inputs', "required regular file [{$relative}] is missing or symlinked");
         }
 
-        $contents = file_get_contents($path);
+        $contents = file_get_contents($real);
 
         if ($contents === false) {
             throw ManifestException::at('/source/inputs', "unable to read [{$relative}]");
@@ -82,8 +83,9 @@ final readonly class Repository
     public function files(string $relativeDirectory, ?string $suffix = null): array
     {
         $directory = $this->path($relativeDirectory);
+        $real = realpath($directory);
 
-        if (! is_dir($directory) || is_link($directory)) {
+        if ($real === false || $real !== $directory || ! is_dir($real) || is_link($directory)) {
             throw ManifestException::at('/source/inputs', "required directory [{$relativeDirectory}] is missing or symlinked");
         }
 
@@ -94,7 +96,14 @@ final readonly class Repository
 
         /** @var SplFileInfo $entry */
         foreach ($iterator as $entry) {
-            if (! $entry->isFile() || $entry->isLink()) {
+            if ($entry->isLink()) {
+                throw ManifestException::at(
+                    '/source/inputs',
+                    'source inventory must not contain symlinks below ['.$relativeDirectory.']',
+                );
+            }
+
+            if (! $entry->isFile()) {
                 continue;
             }
 
@@ -127,16 +136,15 @@ final readonly class Repository
 
     public function assertDocumentationLayout(): void
     {
-        foreach ([
-            'resources/documentation',
-            'resources/documentation/manifest.schema.json',
-        ] as $relative) {
-            $path = $this->path($relative);
+        $relativeDirectory = 'resources/documentation';
+        $directory = $this->path($relativeDirectory);
+        $realDirectory = realpath($directory);
 
-            if (is_link($path)) {
-                throw ManifestException::at('/repository', "[{$relative}] must not be a symlink");
-            }
+        if ($realDirectory === false || $realDirectory !== $directory || ! is_dir($realDirectory) || is_link($directory)) {
+            throw ManifestException::at('/repository', "[{$relativeDirectory}] must be a real in-repository directory");
         }
+
+        $this->read('resources/documentation/manifest.schema.json');
 
         $manifest = $this->path('resources/documentation/manifest.json');
 
@@ -147,7 +155,11 @@ final readonly class Repository
 
     public static function assertRepositoryPath(string $path): void
     {
-        if ($path === '' || str_contains($path, "\0") || str_contains($path, '\\') || str_starts_with($path, '/')) {
+        if ($path === ''
+            || preg_match('/[\x00-\x1F\x7F]/', $path) === 1
+            || str_contains($path, '\\')
+            || preg_match('/^[A-Za-z]:\//', $path) === 1
+            || str_starts_with($path, '/')) {
             throw ManifestException::at('/path', "[{$path}] is not a canonical repository-relative path");
         }
 

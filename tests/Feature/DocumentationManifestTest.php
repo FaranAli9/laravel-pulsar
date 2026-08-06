@@ -77,6 +77,37 @@ function replaceDocumentationSource(Repository $repository, string $path, string
     file_put_contents($repository->path($path), str_replace($search, $replace, $source));
 }
 
+/**
+ * @return array{exit: int, stdout: string, stderr: string}
+ */
+function runDocumentationTool(Repository $repository, string $action): array
+{
+    $process = proc_open(
+        [PHP_BINARY, $repository->path('tools/documentation-manifest.php'), $action],
+        [
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w'],
+        ],
+        $pipes,
+        $repository->root(),
+    );
+
+    if (! is_resource($process)) {
+        throw new RuntimeException('Unable to start the copied documentation manifest tool');
+    }
+
+    $stdout = stream_get_contents($pipes[1]);
+    $stderr = stream_get_contents($pipes[2]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+
+    return [
+        'exit' => proc_close($process),
+        'stdout' => is_string($stdout) ? $stdout : '',
+        'stderr' => is_string($stderr) ? $stderr : '',
+    ];
+}
+
 it('builds the complete schema-version-1 source-backed inventory', function () {
     $manifest = documentationManifest();
     $stubs = [];
@@ -169,6 +200,9 @@ it('derives all generator outputs, variants, stubs, types, layers, and workflow 
             'bootstrap/app.php.pulsar.bak{.N}',
             'bootstrap/providers.php',
         )
+        ->and($generators['domain']['outputPatterns'])->toBe([
+            'app/Pulsar/Domain/{Domain}/.gitkeep',
+        ])
         ->and($generators['context']['outputPatterns'])->toBe(['PULSAR.md', '{Path}'])
         ->and($generators['skill']['outputPatterns'])->toBe(['.claude/skills/pulsar/SKILL.md', '{Path}'])
         ->and($types['module'])->toMatchArray([
@@ -193,7 +227,8 @@ it('rejects every schema fixture with an actionable pointer', function (array $c
     expect(fn () => (new ManifestValidator(documentationRepository()))->validate($manifest))
         ->toThrow(ManifestException::class, $case['error']);
 })->with(function (): array {
-    $path = dirname(__DIR__).'/Fixtures/Documentation/negative-cases.json';
+    $path = dirname(__DIR__).DIRECTORY_SEPARATOR.'Fixtures'.DIRECTORY_SEPARATOR.'Documentation'
+        .DIRECTORY_SEPARATOR.'negative-cases.json';
     $cases = json_decode(file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
     $datasets = [];
 
@@ -248,7 +283,73 @@ it('rejects semantic ordering, links, framework leakage, Module, paths, and revi
                 }
             }
         },
-        'Module must have null',
+        'Module must retain',
+    ],
+    'Module layer' => [
+        function (array &$manifest): void {
+            foreach ($manifest['types'] as &$type) {
+                if ($type['id'] === 'module') {
+                    $type['layer'] = 'domain';
+                }
+            }
+        },
+        'Module must retain',
+    ],
+    'Module path' => [
+        function (array &$manifest): void {
+            foreach ($manifest['types'] as &$type) {
+                if ($type['id'] === 'module') {
+                    $type['pathPattern'] = 'app/Pulsar/Services/{Service}/Modules/{Other}';
+                }
+            }
+        },
+        'Module must retain',
+    ],
+    'reciprocal generator relationship' => [
+        function (array &$manifest): void {
+            $manifest['types'][0]['generator'] = 'adapter';
+        },
+        'source-backed generator relationship',
+    ],
+    'duplicate command argument' => [
+        function (array &$manifest): void {
+            $manifest['commands'][1]['arguments'][] = $manifest['commands'][1]['arguments'][0];
+        },
+        'duplicate',
+    ],
+    'credentialed URL' => [
+        function (array &$manifest): void {
+            $manifest['links']['packageRepository'] = 'https://user@github.com/FaranAli9/laravel-pulsar';
+            $manifest['links']['issueTracker'] = $manifest['links']['packageRepository'].'/issues';
+        },
+        'match pattern',
+    ],
+    'escaping output pattern' => [
+        function (array &$manifest): void {
+            $manifest['generators'][0]['outputPatterns'][0] = '../escape.php';
+        },
+        'match pattern',
+    ],
+    'escaping type path' => [
+        function (array &$manifest): void {
+            $manifest['types'][0]['pathPattern'] = '../escape';
+        },
+        'match pattern',
+    ],
+    'drive-absolute output pattern' => [
+        function (array &$manifest): void {
+            $manifest['generators'][0]['outputPatterns'][0] = 'C:/escape.php';
+        },
+        'match pattern',
+    ],
+    'provenance omitted from source inputs' => [
+        function (array &$manifest): void {
+            $manifest['generators'][0]['evidence'][] = 'CLAUDE.md';
+            $manifest['types'][0]['evidence'][] = 'CLAUDE.md';
+            sort($manifest['generators'][0]['evidence'], SORT_STRING);
+            sort($manifest['types'][0]['evidence'], SORT_STRING);
+        },
+        'absent from source inputs',
     ],
     'escaping provenance path' => [
         function (array &$manifest): void {
@@ -410,7 +511,7 @@ it('detects every prepared authoritative source drift without rewriting the comm
         function (Repository $repository): void {
             replaceDocumentationSource($repository, 'composer.json', '"php": "^8.3"', '"php": "^8.4"');
         },
-        'changed',
+        'outside the package PHP constraint',
     ],
     'CI PHP row drift' => [
         function (Repository $repository): void {
@@ -423,6 +524,35 @@ it('detects every prepared authoritative source drift without rewriting the comm
             replaceDocumentationSource($repository, '.github/workflows/ci.yml', "testbench: '^11.0'", "testbench: '^10.0'");
         },
         'changed',
+    ],
+    'duplicate Laravel PHP row' => [
+        function (Repository $repository): void {
+            $row = "          - laravel: '12'\n            testbench: '^10.0'\n            php: '8.3'";
+            replaceDocumentationSource($repository, '.github/workflows/ci.yml', $row, $row."\n".$row);
+        },
+        'duplicate Laravel [12] / PHP [8.3]',
+    ],
+    'integration command drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource(
+                $repository,
+                '.github/workflows/ci.yml',
+                'vendor/bin/pest --configuration=phpunit.xml.dist --testsuite=Integration',
+                'vendor/bin/pest --configuration=phpunit.xml.dist --testsuite=Pulsar',
+            );
+        },
+        'execute the committed Integration testsuite',
+    ],
+    'integration testsuite drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource(
+                $repository,
+                'phpunit.xml.dist',
+                '<testsuite name="Integration">',
+                '<testsuite name="Compatibility">',
+            );
+        },
+        'map the Integration testsuite',
     ],
     'package repository link drift' => [
         function (Repository $repository): void {
@@ -496,10 +626,13 @@ it('generates deterministically and keeps check mode repository-read-only', func
     expect($tool->run('generate'))->toStartWith('unchanged ')
         ->and(hash('sha256', file_get_contents($path)))->toBe($firstHash)
         ->and($tool->run('check'))->toStartWith('valid ')
-        ->and($first)->toBe(file_get_contents(dirname(__DIR__, 2).'/resources/documentation/manifest.json'));
+        ->and($first)->toBe(file_get_contents(
+            dirname(__DIR__, 2).DIRECTORY_SEPARATOR.'resources'.DIRECTORY_SEPARATOR.'documentation'
+                .DIRECTORY_SEPARATOR.'manifest.json',
+        ));
 
     $changed = json_decode($first, true, 512, JSON_THROW_ON_ERROR);
-    $changed['generators'][0]['outputPatterns'][0] = 'app/Pulsar/Domain/{Domain}/Actions/Changed.php';
+    $changed['commands'][0]['description'] .= ' changed';
     $changedBytes = CanonicalJson::encode($changed);
     file_put_contents($path, $changedBytes);
 
@@ -516,6 +649,76 @@ it('generates deterministically and keeps check mode repository-read-only', func
 
     expect(fn () => $tool->run('check'))->toThrow(ManifestException::class, 'missing')
         ->and(file_exists($path))->toBeFalse();
+});
+
+it('reconstructs from a clean copied checkout and ignores owned runtime artifacts', function () {
+    $source = documentationManifest();
+    $sandboxRoot = $this->tempDir.DIRECTORY_SEPARATOR.'clean-documentation-repository';
+    $repository = createDocumentationSandbox($sandboxRoot, $source['source']['inputs']);
+    $projectRoot = dirname(__DIR__, 2);
+    $vendor = $sandboxRoot.DIRECTORY_SEPARATOR.'vendor';
+    mkdir($vendor, 0755, true);
+    $dependencyAutoload = $projectRoot.DIRECTORY_SEPARATOR.'vendor'.DIRECTORY_SEPARATOR.'autoload.php';
+    $sandboxSource = $sandboxRoot.DIRECTORY_SEPARATOR.'src'.DIRECTORY_SEPARATOR;
+    $autoload = "<?php\n\nrequire ".var_export($dependencyAutoload, true).";\n\n"
+        .'spl_autoload_register(static function (string $class): void {'."\n"
+        .'    $prefix = \'Faran\\\\Pulsar\\\\\';'."\n"
+        .'    if (! str_starts_with($class, $prefix)) {'."\n"
+        .'        return;'."\n"
+        .'    }'."\n"
+        .'    $relative = substr($class, strlen($prefix));'."\n"
+        .'    $path = '.var_export($sandboxSource, true).'.str_replace(\'\\\\\', DIRECTORY_SEPARATOR, $relative).\'.php\';'."\n"
+        .'    if (is_file($path)) {'."\n"
+        .'        require $path;'."\n"
+        .'    }'."\n"
+        .'}, true, true);'."\n";
+    file_put_contents($vendor.DIRECTORY_SEPARATOR.'autoload.php', $autoload);
+
+    $runtimeArtifacts = [
+        'tests/Integration/fixture/bootstrap/cache/packages.php',
+        'tests/Integration/fixture/bootstrap/cache/services.php',
+        'tests/Integration/fixture/storage/logs/laravel.log',
+    ];
+
+    foreach ($runtimeArtifacts as $relative) {
+        file_put_contents($repository->path($relative), "runtime artifact\n");
+    }
+
+    $result = runDocumentationTool($repository, 'generate');
+    $target = $repository->path('resources/documentation/manifest.json');
+    $generated = json_decode(file_get_contents($target), true, 512, JSON_THROW_ON_ERROR);
+
+    expect($result['exit'])->toBe(0, $result['stderr'])
+        ->and(file_get_contents($target))->toBe(CanonicalJson::encode($source))
+        ->and(array_intersect($runtimeArtifacts, $generated['source']['inputs']))->toBe([]);
+
+    replaceDocumentationSource(
+        $repository,
+        'src/Commands/MakeActionCommand.php',
+        'Create a new domain action class',
+        'Create a documented domain action class',
+    );
+
+    $result = runDocumentationTool($repository, 'generate');
+    $regenerated = json_decode(file_get_contents($target), true, 512, JSON_THROW_ON_ERROR);
+    $action = array_column($regenerated['commands'], null, 'name')['make:action'];
+
+    expect($result['exit'])->toBe(0, $result['stderr'])
+        ->and($action['description'])->toBe('Create a documented domain action class');
+
+    $beforeFailure = file_get_contents($target);
+    replaceDocumentationSource(
+        $repository,
+        'src/Generators/ActionGenerator.php',
+        '$filePath = $this->getActionPath();',
+        "\$filePath = \$this->getActionPath();\n        unlink(getcwd().DIRECTORY_SEPARATOR.'bootstrap'.DIRECTORY_SEPARATOR.'providers.php');",
+    );
+
+    $result = runDocumentationTool($repository, 'generate');
+
+    expect($result['exit'])->toBe(1)
+        ->and($result['stderr'])->toContain('unexpectedly removed fixture file [bootstrap/providers.php]')
+        ->and(file_get_contents($target))->toBe($beforeFailure);
 });
 
 it('checks successfully when the committed manifest cannot be opened for writing', function () {
@@ -550,7 +753,7 @@ it('preserves old bytes when staged generation validation fails', function () {
         static fn () => throw ManifestException::at('/fixture', 'intentional staged failure'),
     ))->toThrow(ManifestException::class, 'intentional staged failure')
         ->and(file_get_contents($target))->toBe($old)
-        ->and(glob(dirname($target).'/.manifest.json.*'))->toBe([]);
+        ->and(glob(dirname($target).DIRECTORY_SEPARATOR.'.manifest.json.*'))->toBe([]);
 });
 
 it('rejects unclassified registrations, duplicate registrations, and missing stubs in fixtures', function () {
@@ -596,4 +799,23 @@ it('rejects symlinked owned manifest paths without following them', function () 
     expect(fn () => (new ManifestTool($repository))->run('check'))
         ->toThrow(ManifestException::class, 'must not be a symlink')
         ->and(file_get_contents($outside))->toBe("outside\n");
+});
+
+it('rejects a documentation directory reached through a symlinked ancestor', function () {
+    if (! function_exists('symlink')) {
+        $this->markTestSkipped('symlinks are unavailable');
+    }
+
+    $manifest = documentationManifest();
+    $sandboxRoot = $this->tempDir.DIRECTORY_SEPARATOR.'symlinked-directory-repository';
+    $repository = createDocumentationSandbox($sandboxRoot, $manifest['source']['inputs']);
+    $directory = $repository->path('resources/documentation');
+    $outside = $this->tempDir.DIRECTORY_SEPARATOR.'outside-documentation';
+    rename($directory, $outside);
+    file_put_contents($outside.DIRECTORY_SEPARATOR.'manifest.json', "outside\n");
+    symlink($outside, $directory);
+
+    expect(fn () => (new ManifestTool($repository))->run('generate'))
+        ->toThrow(ManifestException::class, 'real in-repository directory')
+        ->and(file_get_contents($outside.DIRECTORY_SEPARATOR.'manifest.json'))->toBe("outside\n");
 });

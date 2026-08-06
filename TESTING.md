@@ -8,15 +8,15 @@ Orchestra Testbench tier boots a real Laravel fixture through its generated
 
 ## Current measured state
 
-The latest local run on July 25, 2026 produced:
+The final PRD 10 hardening run on August 6, 2026 produced:
 
 ```text
-Unit/feature: 514 passed (1,554 assertions)
-Integration:  6 passed (18 assertions) on each Laravel major
-Coverage:     95.2%
+Unit/feature: 580 passed (1,854 assertions)
+Integration:  9 passed (36 assertions)
 ```
 
-The measured line-coverage figure is **95.2%**. The enforced minimum remains **85%**.
+The most recent measured line-coverage figure is **95.2%**. The enforced minimum remains
+**85%**.
 
 Every generator has dedicated feature coverage. Every `Make*Command` is exercised through
 Symfony's `CommandTester`; `InstallCommand` additionally covers dry-run and safe manual fallback.
@@ -58,6 +58,13 @@ Run static analysis and style checks:
 ```bash
 composer analyse
 composer lint
+```
+
+Regenerate or verify the committed documentation manifest:
+
+```bash
+composer docs:manifest
+composer docs:manifest:check
 ```
 
 Run one test file or a matching subset:
@@ -105,7 +112,7 @@ real Illuminate classes because Testbench is a development dependency. The guard
 - queued Job dispatch plus repeat handling (the at-least-once reality);
 - rollback suppression and after-commit dispatch for `ShouldDispatchAfterCommit`.
 
-The same six tests run against Laravel 12/Testbench 10 and Laravel 13/Testbench 11.
+The same nine tests run against Laravel 12/Testbench 10 and Laravel 13/Testbench 11.
 
 ## Static analysis
 
@@ -123,15 +130,16 @@ PCOV and runs:
 ```bash
 php bin/pulsar --version
 php bin/pulsar ping
+composer docs:manifest:check
 vendor/bin/pint --test
 vendor/bin/phpstan analyse --no-progress
 vendor/bin/pest --configuration=phpunit.xml.dist --testsuite=Pulsar --coverage --min=85
 ```
 
 The distinct integration job pins Testbench 10 for Laravel 12 and Testbench 11 for Laravel 13.
-Both Laravel majors run on PHP 8.3, 8.4, and 8.5. The job runs only the `Integration` testsuite,
-keeping framework compatibility separate from the unit coverage matrix. The committed
-`phpunit.xml.dist` defines both suites explicitly.
+Laravel 12 runs on PHP 8.3 and 8.4; Laravel 13 runs on PHP 8.3, 8.4, and 8.5. The job runs only
+the `Integration` testsuite, keeping framework compatibility separate from the unit coverage
+matrix. The committed `phpunit.xml.dist` defines both suites explicitly.
 
 ## Adding or changing generators
 

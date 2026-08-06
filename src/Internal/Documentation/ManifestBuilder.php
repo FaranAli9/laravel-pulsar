@@ -3,6 +3,8 @@
 namespace Faran\Pulsar\Internal\Documentation;
 
 use Composer\Semver\Semver;
+use DOMDocument;
+use DOMXPath;
 use Faran\Pulsar\Pulsar;
 use Symfony\Component\Yaml\Yaml;
 
@@ -12,7 +14,7 @@ use Symfony\Component\Yaml\Yaml;
 final class ManifestBuilder
 {
     /** @var array<string, string> */
-    private const DOCUMENTS = [
+    public const DOCUMENTS = [
         'readme' => 'README.md',
         'architecture' => 'ARCHITECTURE.md',
         'upgrading' => 'UPGRADING.md',
@@ -124,8 +126,7 @@ final class ManifestBuilder
      */
     private function compatibility(array $composer): array
     {
-        $workflowPath = $this->repository->path('.github/workflows/ci.yml');
-        $workflow = Yaml::parseFile($workflowPath);
+        $workflow = Yaml::parse($this->repository->read('.github/workflows/ci.yml'));
 
         if (! is_array($workflow)) {
             throw ManifestException::at('/compatibility', 'CI workflow must parse to a YAML mapping');
@@ -139,12 +140,30 @@ final class ManifestBuilder
         }
 
         $testedPhpVersions = array_map(static fn (mixed $version): string => (string) $version, $unitVersions);
+
+        if (count(array_unique($testedPhpVersions)) !== count($testedPhpVersions)) {
+            throw ManifestException::at('/compatibility/testedPhpVersions', 'CI unit PHP matrix contains duplicate versions');
+        }
+
         $this->sortVersions($testedPhpVersions);
         $laravel = [];
         $requiredTestbench = $composer['require-dev']['orchestra/testbench'] ?? null;
+        $phpConstraint = $composer['require']['php'] ?? null;
 
-        if (! is_string($requiredTestbench)) {
-            throw ManifestException::at('/compatibility/laravel', 'Composer must declare the Testbench development constraint');
+        if (! is_string($requiredTestbench) || ! is_string($phpConstraint)) {
+            throw ManifestException::at('/compatibility/laravel', 'Composer must declare PHP and Testbench constraints');
+        }
+
+        $this->assertIntegrationProof($composer, $workflow);
+
+        foreach ($testedPhpVersions as $version) {
+            if (preg_match('/^[0-9]+\.[0-9]+$/', $version) !== 1
+                || ! Semver::satisfies($version.'.0', $phpConstraint)) {
+                throw ManifestException::at(
+                    '/compatibility/testedPhpVersions',
+                    "CI unit PHP version [{$version}] is malformed or outside the package PHP constraint",
+                );
+            }
         }
 
         foreach ($rows as $index => $row) {
@@ -154,9 +173,20 @@ final class ManifestBuilder
                 throw ManifestException::at('/compatibility/laravel/'.(string) $index, 'integration matrix row is incomplete');
             }
 
-            $major = (int) $row['laravel'];
+            $majorValue = (string) $row['laravel'];
             $php = (string) $row['php'];
             $constraint = $row['testbench'];
+
+            if (preg_match('/^[1-9][0-9]*$/', $majorValue) !== 1
+                || preg_match('/^[0-9]+\.[0-9]+$/', $php) !== 1
+                || ! Semver::satisfies($php.'.0', $phpConstraint)) {
+                throw ManifestException::at(
+                    '/compatibility/laravel/'.(string) $index,
+                    'integration Laravel/PHP row is malformed or outside the package PHP constraint',
+                );
+            }
+
+            $major = (int) $majorValue;
             $testbenchMajor = $this->minimumVersion($constraint);
 
             if (! Semver::satisfies($testbenchMajor, $requiredTestbench)) {
@@ -172,19 +202,26 @@ final class ManifestBuilder
                 'testbenchConstraint' => $constraint,
                 'phpVersions' => [],
             ];
+
+            if (in_array($php, $laravel[$major]['phpVersions'], true)) {
+                throw ManifestException::at(
+                    '/compatibility/laravel/'.(string) $index,
+                    "duplicate Laravel [{$major}] / PHP [{$php}] integration row",
+                );
+            }
+
             $laravel[$major]['phpVersions'][] = $php;
         }
 
         ksort($laravel, SORT_NUMERIC);
 
         foreach ($laravel as &$row) {
-            $row['phpVersions'] = array_values(array_unique($row['phpVersions']));
             $this->sortVersions($row['phpVersions']);
         }
         unset($row);
 
         return [
-            'testedPhpVersions' => array_values(array_unique($testedPhpVersions)),
+            'testedPhpVersions' => $testedPhpVersions,
             'laravel' => array_values($laravel),
             'evidence' => [
                 '.github/workflows/ci.yml',
@@ -196,6 +233,76 @@ final class ManifestBuilder
                 'tests/Integration/fixture/composer.json',
             ],
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $composer
+     * @param  array<string, mixed>  $workflow
+     */
+    private function assertIntegrationProof(array $composer, array $workflow): void
+    {
+        $expectedCommand = 'vendor/bin/pest --configuration=phpunit.xml.dist --testsuite=Integration';
+
+        if (($composer['scripts']['test:integration'] ?? null) !== 'pest --configuration=phpunit.xml.dist --testsuite=Integration') {
+            throw ManifestException::at('/compatibility/evidence', 'Composer integration script must run the committed Integration testsuite');
+        }
+
+        $steps = $workflow['jobs']['integration']['steps'] ?? null;
+
+        if (! is_array($steps)) {
+            throw ManifestException::at('/compatibility/evidence', 'CI integration job must declare executable steps');
+        }
+
+        $runs = [];
+
+        foreach ($steps as $step) {
+            if (is_array($step) && isset($step['run']) && is_string($step['run'])) {
+                $runs[] = trim($step['run']);
+            }
+        }
+
+        $selectsMatrixTestbench = false;
+
+        foreach ($runs as $run) {
+            if (str_contains($run, 'composer require --dev')
+                && str_contains($run, 'orchestra/testbench:${{ matrix.testbench }}')) {
+                $selectsMatrixTestbench = true;
+                break;
+            }
+        }
+
+        if (! $selectsMatrixTestbench || ! in_array($expectedCommand, $runs, true)) {
+            throw ManifestException::at(
+                '/compatibility/evidence',
+                'CI integration job must select matrix.testbench and execute the committed Integration testsuite',
+            );
+        }
+
+        $previous = libxml_use_internal_errors(true);
+        $document = new DOMDocument;
+
+        try {
+            if (! $document->loadXML($this->repository->read('phpunit.xml.dist'), LIBXML_NONET | LIBXML_NOBLANKS)) {
+                throw ManifestException::at('/compatibility/evidence', 'phpunit.xml.dist must be valid XML');
+            }
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($previous);
+        }
+
+        $nodes = (new DOMXPath($document))->query(
+            '/phpunit/testsuites/testsuite[@name="Integration"]/directory[normalize-space(.)="tests/Integration"]',
+        );
+
+        if ($nodes === false || $nodes->length !== 1) {
+            throw ManifestException::at(
+                '/compatibility/evidence',
+                'phpunit.xml.dist must map the Integration testsuite to [tests/Integration]',
+            );
+        }
+
+        $this->repository->read('tests/Integration/BootstrapIntegrationTest.php');
+        $this->repository->read('tests/Integration/InertiaDeliveryTest.php');
     }
 
     /**
@@ -283,9 +390,9 @@ final class ManifestBuilder
             $type = $generator['type'];
             $types[] = [
                 'id' => $type,
-                'name' => $this->typeName($type),
+                'name' => self::typeName($type),
                 'layer' => $generator['layer'],
-                'pathPattern' => $this->typePath($generator),
+                'pathPattern' => self::typePath($generator),
                 'command' => $generator['command'],
                 'generator' => $generator['id'],
                 'workflowMethod' => in_array($type, ['action', 'operation', 'query', 'use-case'], true)
@@ -303,7 +410,7 @@ final class ManifestBuilder
     /**
      * @param  array<string, mixed>  $generator
      */
-    private function typePath(array $generator): string
+    public static function typePath(array $generator): string
     {
         if ($generator['id'] === 'service') {
             return 'app/Pulsar/Services/{Service}';
@@ -322,7 +429,7 @@ final class ManifestBuilder
         return $generator['outputPatterns'][0];
     }
 
-    private function typeName(string $id): string
+    public static function typeName(string $id): string
     {
         return match ($id) {
             'dto' => 'DTO',
@@ -367,6 +474,7 @@ final class ManifestBuilder
             'composer.lock',
             'phpunit.xml.dist',
             'presets/PulsarArchitectureTest.php',
+            'resources/documentation/README.md',
             'resources/documentation/manifest.schema.json',
             'src/Pulsar.php',
             'src/Traits/Finder.php',
@@ -374,9 +482,14 @@ final class ManifestBuilder
             'tools/documentation-manifest.php',
         ];
 
-        foreach (['src/Commands', 'src/Generators', 'src/Internal/Documentation', 'src/stubs', 'tests'] as $directory) {
+        foreach (['src/Commands', 'src/Generators', 'src/Internal/Documentation', 'src/stubs'] as $directory) {
             $inputs = array_merge($inputs, $this->repository->files($directory));
         }
+
+        $inputs = array_merge($inputs, array_values(array_filter(
+            $this->repository->files('tests'),
+            static fn (string $path): bool => ! self::isGeneratedTestArtifact($path),
+        )));
 
         $inputs = array_values(array_unique(array_filter(
             $inputs,
@@ -389,6 +502,16 @@ final class ManifestBuilder
         }
 
         return $inputs;
+    }
+
+    private static function isGeneratedTestArtifact(string $path): bool
+    {
+        if (str_starts_with($path, 'tests/Integration/fixture/bootstrap/cache/')) {
+            return basename($path) !== '.gitignore';
+        }
+
+        return str_starts_with($path, 'tests/Integration/fixture/storage/')
+            && ! in_array(basename($path), ['.gitignore', '.gitkeep'], true);
     }
 
     /**

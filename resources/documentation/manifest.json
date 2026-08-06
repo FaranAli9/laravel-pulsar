@@ -3,7 +3,7 @@
     "schemaVersion": 1,
     "source": {
         "revisionKind": "content-sha256",
-        "revision": "sha256:58261b463bd4c94ba72ff83110449c3df1e8083c95b77cb1153961532d587461",
+        "revision": "sha256:ecdcde237eae5cbabd96caa2861aef40ad60231825abc3f4d3359d2d7122d5c1",
         "inputs": [
             ".github/workflows/ci.yml",
             "ARCHITECTURE.md",
@@ -16,6 +16,7 @@
             "composer.lock",
             "phpunit.xml.dist",
             "presets/PulsarArchitectureTest.php",
+            "resources/documentation/README.md",
             "resources/documentation/manifest.schema.json",
             "src/Commands/InstallCommand.php",
             "src/Commands/MakeActionCommand.php",
@@ -176,8 +177,6 @@
             "tests/Integration/fixture/artisan",
             "tests/Integration/fixture/bootstrap/app.php",
             "tests/Integration/fixture/bootstrap/cache/.gitignore",
-            "tests/Integration/fixture/bootstrap/cache/packages.php",
-            "tests/Integration/fixture/bootstrap/cache/services.php",
             "tests/Integration/fixture/bootstrap/providers.php",
             "tests/Integration/fixture/composer.json",
             "tests/Integration/fixture/routes/console.php",
@@ -185,7 +184,6 @@
             "tests/Integration/fixture/storage/framework/sessions/.gitkeep",
             "tests/Integration/fixture/storage/framework/views/.gitkeep",
             "tests/Integration/fixture/storage/logs/.gitkeep",
-            "tests/Integration/fixture/storage/logs/laravel.log",
             "tests/Pest.php",
             "tests/Unit/ExceptionsTest.php",
             "tests/Unit/GeneratorTest.php",
@@ -1262,7 +1260,7 @@
             "type": "domain",
             "layer": "domain",
             "outputPatterns": [
-                "app/Pulsar/Domain/{Name}/.gitkeep"
+                "app/Pulsar/Domain/{Domain}/.gitkeep"
             ],
             "stubPaths": [],
             "evidence": [

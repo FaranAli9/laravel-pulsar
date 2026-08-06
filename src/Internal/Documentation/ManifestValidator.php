@@ -182,7 +182,8 @@ final class ManifestValidator
             if ($parts === false
                 || ($parts['scheme'] ?? null) !== 'https'
                 || ! isset($parts['host'])
-                || isset($parts['user'], $parts['pass'])
+                || isset($parts['user'])
+                || isset($parts['pass'])
                 || isset($parts['query'], $parts['fragment'])
                 || str_ends_with($url, '/')
                 || str_ends_with(strtolower($url), '.git')) {
@@ -222,6 +223,9 @@ final class ManifestValidator
         }
 
         foreach ($manifest['commands'] as $index => $command) {
+            $this->assertUnique(array_column($command['arguments'], 'name'), "/commands/{$index}/arguments");
+            $this->assertUnique(array_column($command['options'], 'name'), "/commands/{$index}/options");
+
             foreach ($command['options'] as $optionIndex => $option) {
                 $this->assertSorted($option['shortcuts'], "/commands/{$index}/options/{$optionIndex}/shortcuts");
             }
@@ -306,22 +310,73 @@ final class ManifestValidator
     private function validateRelationships(array $manifest): void
     {
         $commands = array_column($manifest['commands'], null, 'name');
-        $generators = array_column($manifest['generators'], null, 'id');
-        $types = array_column($manifest['types'], null, 'id');
         $generatorCommands = array_column($manifest['generators'], 'command');
+        $generatorsByType = [];
+
+        $expectedLayers = [
+            'service' => ['name' => 'Service', 'rootPattern' => 'app/Pulsar/Services/{Service}'],
+            'domain' => ['name' => 'Domain', 'rootPattern' => 'app/Pulsar/Domain/{Domain}'],
+            'infrastructure' => ['name' => 'Infrastructure', 'rootPattern' => 'app/Pulsar/Infrastructure/{Area}'],
+        ];
+
+        foreach ($manifest['layers'] as $index => $layer) {
+            $expected = $expectedLayers[$layer['id']] ?? null;
+
+            if ($expected === null
+                || $layer['name'] !== $expected['name']
+                || $layer['rootPattern'] !== $expected['rootPattern']) {
+                throw ManifestException::at("/layers/{$index}", 'layer name or root pattern drifted');
+            }
+        }
+
+        $expectedDocuments = ManifestBuilder::DOCUMENTS;
+        ksort($expectedDocuments, SORT_STRING);
+
+        if (array_column($manifest['documents'], 'path', 'id') !== $expectedDocuments) {
+            throw ManifestException::at('/documents', 'approved source document inventory drifted');
+        }
 
         foreach ($manifest['generators'] as $index => $generator) {
             if (! isset($commands[$generator['command']])) {
                 throw ManifestException::at("/generators/{$index}/command", 'owning command does not exist');
             }
 
-            if ($generator['type'] !== null && ! isset($types[$generator['type']])) {
-                throw ManifestException::at("/generators/{$index}/type", 'architectural type does not exist');
-            }
-
             if (($generator['type'] === null) !== ($generator['layer'] === null)) {
                 throw ManifestException::at("/generators/{$index}", 'only non-architectural generators may have a null layer');
             }
+
+            if ($generator['type'] !== null) {
+                if (isset($generatorsByType[$generator['type']])) {
+                    throw ManifestException::at("/generators/{$index}/type", 'architectural type is owned by multiple generators');
+                }
+
+                $generatorsByType[$generator['type']] = $generator;
+            }
+        }
+
+        $nullGeneratorIds = [];
+
+        foreach ($manifest['generators'] as $generator) {
+            if ($generator['type'] === null) {
+                $nullGeneratorIds[] = $generator['id'];
+            }
+        }
+        sort($nullGeneratorIds, SORT_STRING);
+
+        if ($nullGeneratorIds !== ['context', 'install', 'skill']) {
+            throw ManifestException::at('/generators/type', 'only context, install, and skill may be non-architectural generators');
+        }
+
+        $generatedTypeIds = array_keys($generatorsByType);
+        $declaredTypeIds = array_values(array_filter(
+            array_column($manifest['types'], 'id'),
+            static fn (string $id): bool => $id !== 'module',
+        ));
+        sort($generatedTypeIds, SORT_STRING);
+        sort($declaredTypeIds, SORT_STRING);
+
+        if ($generatedTypeIds !== $declaredTypeIds) {
+            throw ManifestException::at('/types', 'generator-backed type inventory is incomplete or contains an extra type');
         }
 
         foreach ($commands as $name => $_command) {
@@ -334,15 +389,34 @@ final class ManifestValidator
 
         foreach ($manifest['types'] as $index => $type) {
             if ($type['id'] === 'module') {
-                if ($type['command'] !== null || $type['generator'] !== null || $type['workflowMethod'] !== null) {
-                    throw ManifestException::at("/types/{$index}", 'Module must have null command, generator, and workflow method');
+                if ($type['name'] !== 'Module'
+                    || $type['layer'] !== 'service'
+                    || $type['pathPattern'] !== 'app/Pulsar/Services/{Service}/Modules/{Module}'
+                    || $type['command'] !== null
+                    || $type['generator'] !== null
+                    || $type['workflowMethod'] !== null) {
+                    throw ManifestException::at(
+                        "/types/{$index}",
+                        'Module must retain its exact name, layer, path, and null relationships',
+                    );
                 }
 
                 continue;
             }
 
-            if ($type['command'] === null || $type['generator'] === null || ! isset($generators[$type['generator']])) {
-                throw ManifestException::at("/types/{$index}", 'every non-Module type must resolve a command and generator');
+            $generator = $generatorsByType[$type['id']] ?? null;
+
+            if ($generator === null
+                || $type['name'] !== ManifestBuilder::typeName($type['id'])
+                || $type['command'] !== $generator['command']
+                || $type['generator'] !== $generator['id']
+                || $type['layer'] !== $generator['layer']
+                || $type['pathPattern'] !== ManifestBuilder::typePath($generator)
+                || $type['evidence'] !== $generator['evidence']) {
+                throw ManifestException::at(
+                    "/types/{$index}",
+                    'architectural type does not match its source-backed generator relationship',
+                );
             }
 
             $expectedMethod = in_array($type['id'], ['action', 'operation', 'query', 'use-case'], true)
@@ -351,6 +425,19 @@ final class ManifestValidator
 
             if ($type['workflowMethod'] !== $expectedMethod) {
                 throw ManifestException::at("/types/{$index}/workflowMethod", 'workflow method relationship drifted');
+            }
+        }
+
+        foreach ($manifest['workflowMethods'] as $index => $method) {
+            $expectedStub = 'src/stubs/'.$method['type'].'.stub';
+
+            if ($method['stubPath'] !== $expectedStub
+                || ! isset($generatorsByType[$method['type']])
+                || ! in_array($expectedStub, $generatorsByType[$method['type']]['stubPaths'], true)) {
+                throw ManifestException::at(
+                    "/workflowMethods/{$index}",
+                    'workflow method does not match its architectural type and generated stub',
+                );
             }
         }
     }
@@ -371,10 +458,20 @@ final class ManifestValidator
             $paths = array_merge($paths, $generator['stubPaths'], $generator['evidence']);
 
             foreach ($generator['outputPatterns'] as $pattern) {
-                if (str_contains($pattern, '\\') || str_contains($pattern, "\0") || str_starts_with($pattern, '/')) {
-                    throw ManifestException::at('/generators/outputPatterns', "noncanonical output pattern [{$pattern}]");
-                }
+                Repository::assertRepositoryPath($pattern);
             }
+        }
+
+        foreach ($manifest['layers'] as $layer) {
+            Repository::assertRepositoryPath($layer['rootPattern']);
+        }
+
+        foreach ($manifest['workflowMethods'] as $method) {
+            $paths[] = $method['stubPath'];
+        }
+
+        foreach ($manifest['types'] as $type) {
+            Repository::assertRepositoryPath($type['pathPattern']);
         }
 
         foreach (['compatibility', 'layers', 'workflowMethods', 'types'] as $list) {
@@ -389,7 +486,13 @@ final class ManifestValidator
             $paths[] = $document['path'];
         }
 
+        $sourceInputs = array_fill_keys($manifest['source']['inputs'], true);
+
         foreach (array_values(array_unique($paths)) as $path) {
+            if (! isset($sourceInputs[$path])) {
+                throw ManifestException::at('/source/inputs', "provenance path [{$path}] is absent from source inputs");
+            }
+
             $this->repository->read($path);
         }
     }
@@ -402,6 +505,18 @@ final class ManifestValidator
     {
         if (array_keys($value) !== $expected) {
             throw ManifestException::at($pointer, 'object fields are missing, extra, or not in canonical order');
+        }
+    }
+
+    /**
+     * @param  list<int|string>  $values
+     */
+    private function assertUnique(array $values, string $pointer): void
+    {
+        $folded = array_map(static fn (int|string $value): string => strtolower((string) $value), $values);
+
+        if (count(array_unique($folded)) !== count($folded)) {
+            throw ManifestException::at($pointer, 'array contains a duplicate or case-folded collision');
         }
     }
 
@@ -422,10 +537,6 @@ final class ManifestValidator
             throw ManifestException::at($pointer, 'array is not in canonical order');
         }
 
-        $folded = array_map(static fn (int|string $value): string => strtolower((string) $value), $values);
-
-        if (count(array_unique($folded)) !== count($folded)) {
-            throw ManifestException::at($pointer, 'array contains a duplicate or case-folded collision');
-        }
+        $this->assertUnique($values, $pointer);
     }
 }

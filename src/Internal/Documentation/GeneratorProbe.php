@@ -60,7 +60,7 @@ final class GeneratorProbe
 
         foreach ($this->variants($id) as $variant) {
             foreach ($this->run($id, $variant) as $path) {
-                $patterns[] = $this->normalize($path);
+                $patterns[] = $this->normalize($path, $id);
             }
         }
 
@@ -111,10 +111,23 @@ final class GeneratorProbe
                 $this->createServiceFixture($root);
             }
             $before = $this->snapshot($root);
-            chdir($root);
+
+            if (! chdir($root)) {
+                throw ManifestException::at('/generators/outputPatterns', 'unable to enter the owned generator probe directory');
+            }
+
             $this->generate($id, $variant);
             $after = $this->snapshot($root);
             $changed = [];
+
+            foreach (array_keys($before) as $path) {
+                if (! array_key_exists($path, $after)) {
+                    throw ManifestException::at(
+                        '/generators/outputPatterns',
+                        "probe [{$id}:{$variant}] unexpectedly removed fixture file [{$path}]",
+                    );
+                }
+            }
 
             foreach ($after as $path => $hash) {
                 if (! isset($before[$path]) || $before[$path] !== $hash) {
@@ -162,11 +175,11 @@ final class GeneratorProbe
             'autoload' => ['psr-4' => ['App\\' => 'app/']],
         ];
 
-        $this->write($root.'/composer.json', json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
-        $this->write($root.'/artisan', "<?php\n");
-        $this->write($root.'/bootstrap/providers.php', "<?php\n\nreturn [\n];\n");
+        $this->write($this->fixturePath($root, 'composer.json'), json_encode($composer, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+        $this->write($this->fixturePath($root, 'artisan'), "<?php\n");
+        $this->write($this->fixturePath($root, 'bootstrap/providers.php'), "<?php\n\nreturn [\n];\n");
         $this->write(
-            $root.'/bootstrap/app.php',
+            $this->fixturePath($root, 'bootstrap/app.php'),
             "<?php\n\nuse Illuminate\\Foundation\\Application;\n\nreturn Application::configure(basePath: dirname(__DIR__))\n    ->create();\n",
         );
     }
@@ -174,7 +187,10 @@ final class GeneratorProbe
     private function createServiceFixture(string $root): void
     {
         foreach (['Providers', 'Routes'] as $directory) {
-            $path = $root.'/app/Pulsar/Services/'.self::SERVICE.'/'.$directory;
+            $path = $this->fixturePath(
+                $root,
+                'app/Pulsar/Services/'.self::SERVICE.'/'.$directory,
+            );
 
             if (! mkdir($path, 0755, true) && ! is_dir($path)) {
                 throw ManifestException::at('/generators/outputPatterns', 'unable to create the probe Service fixture');
@@ -227,7 +243,14 @@ final class GeneratorProbe
 
         /** @var SplFileInfo $entry */
         foreach ($iterator as $entry) {
-            if (! $entry->isFile() || $entry->isLink()) {
+            if ($entry->isLink()) {
+                throw ManifestException::at(
+                    '/generators/outputPatterns',
+                    'generator probe created an unexpected symlink below its owned root',
+                );
+            }
+
+            if (! $entry->isFile()) {
                 continue;
             }
 
@@ -246,7 +269,7 @@ final class GeneratorProbe
         return $snapshot;
     }
 
-    private function normalize(string $path): string
+    private function normalize(string $path, string $id): string
     {
         if ($path === self::CUSTOM_PATH) {
             return '{Path}';
@@ -254,7 +277,7 @@ final class GeneratorProbe
 
         $path = str_replace(
             [self::SERVICE, self::MODULE, self::DOMAIN, self::AREA, self::NAME],
-            ['{Service}', '{Module}', '{Domain}', '{Area}', '{Name}'],
+            ['{Service}', '{Module}', '{Domain}', '{Area}', $id === 'domain' ? '{Domain}' : '{Name}'],
             $path,
         );
 
@@ -266,6 +289,11 @@ final class GeneratorProbe
         if (! is_string($contents) || file_put_contents($path, $contents) === false) {
             throw ManifestException::at('/generators/outputPatterns', "unable to write fixture file [{$path}]");
         }
+    }
+
+    private function fixturePath(string $root, string $relative): string
+    {
+        return $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $relative);
     }
 
     private function deleteOwnedDirectory(string $root): void
