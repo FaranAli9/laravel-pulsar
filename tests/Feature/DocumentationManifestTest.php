@@ -66,6 +66,17 @@ function mutateDocumentationManifest(array &$manifest, string $operation, array 
     $cursor[$last] = $value;
 }
 
+function replaceDocumentationSource(Repository $repository, string $path, string $search, string $replace): void
+{
+    $source = $repository->read($path);
+
+    if (! str_contains($source, $search)) {
+        throw new RuntimeException("Fixture token [{$search}] was not found in [{$path}]");
+    }
+
+    file_put_contents($repository->path($path), str_replace($search, $replace, $source));
+}
+
 it('builds the complete schema-version-1 source-backed inventory', function () {
     $manifest = documentationManifest();
     $stubs = [];
@@ -100,6 +111,22 @@ it('builds the complete schema-version-1 source-backed inventory', function () {
         ->and($manifest['layers'])->toHaveCount(3)
         ->and($manifest['workflowMethods'])->toHaveCount(4)
         ->and($manifest['documents'])->toHaveCount(10);
+});
+
+it('owns manifest tooling through Composer scripts, direct dependencies, and CI ordering', function () {
+    $repository = documentationRepository();
+    $composer = $repository->json('composer.json');
+    $workflow = $repository->read('.github/workflows/ci.yml');
+
+    expect($composer['require-dev'])->toMatchArray([
+        'composer/semver' => '^3.4',
+        'opis/json-schema' => '^2.6',
+        'symfony/yaml' => '^7.4|^8.0',
+    ])->and($composer['scripts']['docs:manifest'])->toBe('php tools/documentation-manifest.php generate')
+        ->and($composer['scripts']['docs:manifest:check'])->toBe('php tools/documentation-manifest.php check')
+        ->and($composer['scripts']['test'][0])->toBe('@docs:manifest:check')
+        ->and(substr_count($workflow, 'composer docs:manifest:check'))->toBe(1)
+        ->and(strpos($workflow, 'composer docs:manifest:check'))->toBeLessThan(strpos($workflow, 'vendor/bin/pint --test'));
 });
 
 it('extracts native command definitions without Symfony application commands or options', function () {
@@ -229,11 +256,229 @@ it('rejects semantic ordering, links, framework leakage, Module, paths, and revi
         },
         'match pattern',
     ],
+    'duplicate command' => [
+        function (array &$manifest): void {
+            $manifest['commands'][1] = $manifest['commands'][0];
+        },
+        'duplicate',
+    ],
+    'noncanonical URL' => [
+        function (array &$manifest): void {
+            $manifest['links']['documentationSite'] = 'https://pulsar-arch.com/';
+        },
+        'canonical HTTPS browser URL',
+    ],
+    'invalid UTF-8' => [
+        function (array &$manifest): void {
+            $manifest['commands'][0]['description'] = "invalid-\xB1";
+        },
+        'JSON encoding failed',
+    ],
     'content revision' => [
         function (array &$manifest): void {
             $manifest['source']['revision'] = 'sha256:'.str_repeat('0', 64);
         },
         'content revision mismatch',
+    ],
+]);
+
+it('detects every prepared authoritative source drift without rewriting the committed bytes', function (
+    Closure $mutate,
+    string $error,
+) {
+    $source = documentationManifest();
+    $sandboxRoot = $this->tempDir.DIRECTORY_SEPARATOR.'source-drift-repository';
+    $repository = createDocumentationSandbox($sandboxRoot, $source['source']['inputs']);
+    $tool = new ManifestTool($repository);
+    $tool->run('generate');
+    $target = $repository->path('resources/documentation/manifest.json');
+    $before = file_get_contents($target);
+
+    $mutate($repository);
+
+    expect(fn () => $tool->run('check'))->toThrow(ManifestException::class, $error)
+        ->and(file_get_contents($target))->toBe($before);
+})->with([
+    'registered command add' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource(
+                $repository,
+                'bin/pulsar',
+                '$app->addCommand(new PingCommand());',
+                "\$app->addCommand(new PingCommand());\n\$app->addCommand(new PingCommand());",
+            );
+        },
+        'duplicate',
+    ],
+    'registered command remove' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource($repository, 'bin/pulsar', '$app->addCommand(new PingCommand());', '');
+        },
+        'expected [27]',
+    ],
+    'argument definition drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource($repository, 'src/Commands/MakeActionCommand.php', "addArgument('name'", "addArgument('subject'");
+        },
+        'changed',
+    ],
+    'option definition drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource($repository, 'src/Commands/MakeServiceCommand.php', "addOption('web'", "addOption('browser'");
+        },
+        'changed',
+    ],
+    'command category drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource($repository, 'bin/pulsar', '// Utility commands', '// Domain layer commands');
+        },
+        'category counts',
+    ],
+    'generator add' => [
+        function (Repository $repository): void {
+            copy(
+                $repository->path('src/Generators/ActionGenerator.php'),
+                $repository->path('src/Generators/AddedGenerator.php'),
+            );
+        },
+        'not autoloadable',
+    ],
+    'generator remove' => [
+        function (Repository $repository): void {
+            unlink($repository->path('src/Generators/ActionGenerator.php'));
+        },
+        'unreferenced=action',
+    ],
+    'generator orphan' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource(
+                $repository,
+                'src/Commands/MakeActionCommand.php',
+                "use Faran\\Pulsar\\Generators\\ActionGenerator;\n",
+                '',
+            );
+        },
+        'orphaned',
+    ],
+    'stub missing' => [
+        function (Repository $repository): void {
+            unlink($repository->path('src/stubs/action.stub'));
+        },
+        'missing stub [action]',
+    ],
+    'stub unreferenced' => [
+        function (Repository $repository): void {
+            copy($repository->path('src/stubs/action.stub'), $repository->path('src/stubs/unreferenced.stub'));
+        },
+        'unreferenced=unreferenced',
+    ],
+    'stub variant drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource(
+                $repository,
+                'src/Generators/ControllerGenerator.php',
+                "\$this->resource ? 'controller-resource' : 'controller-plain'",
+                "\$this->resource ? 'controller-plain' : 'controller-plain'",
+            );
+        },
+        'unreferenced=controller-resource',
+    ],
+    'output path drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource(
+                $repository,
+                'src/Generators/ActionGenerator.php',
+                "DIRECTORY_SEPARATOR.'Actions'",
+                "DIRECTORY_SEPARATOR.'Activities'",
+            );
+        },
+        'changed',
+    ],
+    'workflow method drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource($repository, 'src/stubs/action.stub', 'function execute(', 'function perform(');
+        },
+        'const value',
+    ],
+    'package version drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource($repository, 'src/Pulsar.php', "VERSION = '0.4.1'", "VERSION = '0.4.2'");
+        },
+        'changed',
+    ],
+    'PHP constraint drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource($repository, 'composer.json', '"php": "^8.3"', '"php": "^8.4"');
+        },
+        'changed',
+    ],
+    'CI PHP row drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource($repository, '.github/workflows/ci.yml', "php: ['8.3', '8.4', '8.5']", "php: ['8.3', '8.4']");
+        },
+        'changed',
+    ],
+    'Laravel Testbench row drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource($repository, '.github/workflows/ci.yml', "testbench: '^11.0'", "testbench: '^10.0'");
+        },
+        'changed',
+    ],
+    'package repository link drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource(
+                $repository,
+                'composer.json',
+                '"source": "https://github.com/FaranAli9/laravel-pulsar"',
+                '"source": "https://github.com/FaranAli9/other-pulsar"',
+            );
+        },
+        'issue tracker must equal',
+    ],
+    'issue tracker link drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource(
+                $repository,
+                'composer.json',
+                '"issues": "https://github.com/FaranAli9/laravel-pulsar/issues"',
+                '"issues": "https://github.com/FaranAli9/laravel-pulsar/discussions"',
+            );
+        },
+        'issue tracker must equal',
+    ],
+    'documentation site link drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource($repository, 'composer.json', 'https://pulsar-arch.com', 'https://docs.pulsar-arch.com');
+        },
+        'changed',
+    ],
+    'documentation repository link drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource(
+                $repository,
+                'composer.json',
+                '"documentation-repository": "https://github.com/FaranAli9/pulsar-arch.com"',
+                '"documentation-repository": "https://github.com/FaranAli9/pulsar-docs"',
+            );
+        },
+        'changed',
+    ],
+    'cross-role repository link drift' => [
+        function (Repository $repository): void {
+            replaceDocumentationSource(
+                $repository,
+                'composer.json',
+                '"documentation-repository": "https://github.com/FaranAli9/pulsar-arch.com"',
+                '"documentation-repository": "https://github.com/FaranAli9/laravel-pulsar"',
+            );
+        },
+        'must differ',
+    ],
+    'source document absence' => [
+        function (Repository $repository): void {
+            unlink($repository->path('README.md'));
+        },
+        'missing or symlinked',
     ],
 ]);
 
@@ -271,6 +516,25 @@ it('generates deterministically and keeps check mode repository-read-only', func
 
     expect(fn () => $tool->run('check'))->toThrow(ManifestException::class, 'missing')
         ->and(file_exists($path))->toBeFalse();
+});
+
+it('checks successfully when the committed manifest cannot be opened for writing', function () {
+    $source = documentationManifest();
+    $sandboxRoot = $this->tempDir.DIRECTORY_SEPARATOR.'read-only-check-repository';
+    $repository = createDocumentationSandbox($sandboxRoot, $source['source']['inputs']);
+    $tool = new ManifestTool($repository);
+    $tool->run('generate');
+    $path = $repository->path('resources/documentation/manifest.json');
+    $before = file_get_contents($path);
+    chmod($path, 0444);
+
+    try {
+        expect($tool->run('check'))->toStartWith('valid ')
+            ->and(file_get_contents($path))->toBe($before)
+            ->and(fileperms($path) & 0777)->toBe(0444);
+    } finally {
+        chmod($path, 0600);
+    }
 });
 
 it('preserves old bytes when staged generation validation fails', function () {

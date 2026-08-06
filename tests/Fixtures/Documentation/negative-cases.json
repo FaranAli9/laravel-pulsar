@@ -27,6 +27,13 @@
         "error": "null layer"
     },
     {
+        "id": "schema-wrong-type",
+        "operation": "set",
+        "path": ["package", "version"],
+        "value": 401,
+        "error": "string"
+    },
+    {
         "id": "schema-enum",
         "operation": "set",
         "path": ["commands", 0, "category"],

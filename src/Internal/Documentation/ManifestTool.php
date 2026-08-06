@@ -57,7 +57,9 @@ final readonly class ManifestTool
         try {
             $this->decodeAndValidate($actual);
         } catch (ManifestException $exception) {
-            throw ManifestException::at('/manifest', 'invalid [resources/documentation/manifest.json]: '.$exception->getMessage());
+            if ($exception->pointer() !== '/source/revision') {
+                throw ManifestException::at('/manifest', 'invalid [resources/documentation/manifest.json]: '.$exception->getMessage());
+            }
         }
 
         if (! hash_equals(hash('sha256', $bytes), hash('sha256', $actual))) {
