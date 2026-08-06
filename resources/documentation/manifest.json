@@ -1,0 +1,2088 @@
+{
+    "$schema": "./manifest.schema.json",
+    "schemaVersion": 1,
+    "source": {
+        "revisionKind": "content-sha256",
+        "revision": "sha256:c07508c956c7f77de8374de31c723f4886d44ba0a38e204551bf997314722f99",
+        "inputs": [
+            ".github/workflows/ci.yml",
+            "ARCHITECTURE.md",
+            "CHANGELOG.md",
+            "README.md",
+            "TESTING.md",
+            "UPGRADING.md",
+            "bin/pulsar",
+            "composer.json",
+            "composer.lock",
+            "phpunit.xml.dist",
+            "presets/PulsarArchitectureTest.php",
+            "resources/documentation/manifest.schema.json",
+            "src/Commands/InstallCommand.php",
+            "src/Commands/MakeActionCommand.php",
+            "src/Commands/MakeAdapterCommand.php",
+            "src/Commands/MakeCommandCommand.php",
+            "src/Commands/MakeContractCommand.php",
+            "src/Commands/MakeControllerCommand.php",
+            "src/Commands/MakeDomainCommand.php",
+            "src/Commands/MakeDtoCommand.php",
+            "src/Commands/MakeEnumCommand.php",
+            "src/Commands/MakeEventCommand.php",
+            "src/Commands/MakeExceptionCommand.php",
+            "src/Commands/MakeJobCommand.php",
+            "src/Commands/MakeListenerCommand.php",
+            "src/Commands/MakeMailableCommand.php",
+            "src/Commands/MakeModelCommand.php",
+            "src/Commands/MakeNotificationCommand.php",
+            "src/Commands/MakeOperationCommand.php",
+            "src/Commands/MakePolicyCommand.php",
+            "src/Commands/MakeQueryCommand.php",
+            "src/Commands/MakeRequestCommand.php",
+            "src/Commands/MakeResourceCommand.php",
+            "src/Commands/MakeServiceCommand.php",
+            "src/Commands/MakeUseCaseCommand.php",
+            "src/Commands/MakeValueObjectCommand.php",
+            "src/Commands/PingCommand.php",
+            "src/Commands/PublishContextCommand.php",
+            "src/Commands/PublishSkillCommand.php",
+            "src/Commands/PulsarCommand.php",
+            "src/Generators/ActionGenerator.php",
+            "src/Generators/AdapterGenerator.php",
+            "src/Generators/CommandGenerator.php",
+            "src/Generators/ContextGenerator.php",
+            "src/Generators/ContractGenerator.php",
+            "src/Generators/ControllerGenerator.php",
+            "src/Generators/DomainGenerator.php",
+            "src/Generators/DtoGenerator.php",
+            "src/Generators/EnumGenerator.php",
+            "src/Generators/EventGenerator.php",
+            "src/Generators/ExceptionGenerator.php",
+            "src/Generators/Generator.php",
+            "src/Generators/InstallGenerator.php",
+            "src/Generators/InstallResult.php",
+            "src/Generators/JobGenerator.php",
+            "src/Generators/ListenerGenerator.php",
+            "src/Generators/MailableGenerator.php",
+            "src/Generators/ModelGenerator.php",
+            "src/Generators/NotificationGenerator.php",
+            "src/Generators/OperationGenerator.php",
+            "src/Generators/PolicyGenerator.php",
+            "src/Generators/QueryGenerator.php",
+            "src/Generators/RequestGenerator.php",
+            "src/Generators/ResourceGenerator.php",
+            "src/Generators/ServiceGenerator.php",
+            "src/Generators/SkillGenerator.php",
+            "src/Generators/UseCaseGenerator.php",
+            "src/Generators/ValueObjectGenerator.php",
+            "src/Internal/Documentation/AtomicManifestWriter.php",
+            "src/Internal/Documentation/CanonicalJson.php",
+            "src/Internal/Documentation/CommandExtractor.php",
+            "src/Internal/Documentation/GeneratorExtractor.php",
+            "src/Internal/Documentation/GeneratorProbe.php",
+            "src/Internal/Documentation/ManifestBuilder.php",
+            "src/Internal/Documentation/ManifestException.php",
+            "src/Internal/Documentation/ManifestTool.php",
+            "src/Internal/Documentation/ManifestValidator.php",
+            "src/Internal/Documentation/Repository.php",
+            "src/Pulsar.php",
+            "src/Traits/Finder.php",
+            "src/stubs/action.stub",
+            "src/stubs/adapter.stub",
+            "src/stubs/command.stub",
+            "src/stubs/context.stub",
+            "src/stubs/contract.stub",
+            "src/stubs/controller-plain.stub",
+            "src/stubs/controller-resource.stub",
+            "src/stubs/dto.stub",
+            "src/stubs/enum.stub",
+            "src/stubs/event.stub",
+            "src/stubs/exception.stub",
+            "src/stubs/job.stub",
+            "src/stubs/listener-queued.stub",
+            "src/stubs/listener.stub",
+            "src/stubs/mailable.stub",
+            "src/stubs/model.stub",
+            "src/stubs/notification.stub",
+            "src/stubs/operation.stub",
+            "src/stubs/policy-model.stub",
+            "src/stubs/policy.stub",
+            "src/stubs/pulsar-service-provider.stub",
+            "src/stubs/query.stub",
+            "src/stubs/request.stub",
+            "src/stubs/resource-collection.stub",
+            "src/stubs/resource.stub",
+            "src/stubs/route-service-provider-web.stub",
+            "src/stubs/route-service-provider.stub",
+            "src/stubs/routes-api.stub",
+            "src/stubs/routes-web.stub",
+            "src/stubs/service-provider.stub",
+            "src/stubs/skill.stub",
+            "src/stubs/use-case.stub",
+            "src/stubs/value-object.stub",
+            "tests/Feature/ActionGeneratorTest.php",
+            "tests/Feature/AdapterGeneratorTest.php",
+            "tests/Feature/ArchitecturePresetTest.php",
+            "tests/Feature/CliSmokeTest.php",
+            "tests/Feature/CommandGeneratorTest.php",
+            "tests/Feature/Commands/MakeCommandsTest.php",
+            "tests/Feature/ContextGeneratorTest.php",
+            "tests/Feature/ContractGeneratorTest.php",
+            "tests/Feature/ControllerGeneratorTest.php",
+            "tests/Feature/DocumentationConsistencyTest.php",
+            "tests/Feature/DocumentationManifestTest.php",
+            "tests/Feature/DomainGeneratorTest.php",
+            "tests/Feature/DtoGeneratorTest.php",
+            "tests/Feature/EnumGeneratorTest.php",
+            "tests/Feature/EventGeneratorTest.php",
+            "tests/Feature/ExceptionGeneratorTest.php",
+            "tests/Feature/InstallGeneratorTest.php",
+            "tests/Feature/JobGeneratorTest.php",
+            "tests/Feature/ListenerGeneratorTest.php",
+            "tests/Feature/MailableGeneratorTest.php",
+            "tests/Feature/ModelGeneratorTest.php",
+            "tests/Feature/NotificationGeneratorTest.php",
+            "tests/Feature/OperationGeneratorTest.php",
+            "tests/Feature/PolicyGeneratorTest.php",
+            "tests/Feature/QueryGeneratorTest.php",
+            "tests/Feature/RequestGeneratorTest.php",
+            "tests/Feature/ResourceGeneratorTest.php",
+            "tests/Feature/ServiceGeneratorTest.php",
+            "tests/Feature/SkillGeneratorTest.php",
+            "tests/Feature/UseCaseGeneratorTest.php",
+            "tests/Feature/ValueObjectGeneratorTest.php",
+            "tests/Fixtures/Documentation/negative-cases.json",
+            "tests/Helpers/FrameworkClass.php",
+            "tests/Helpers/TestGenerator.php",
+            "tests/Integration/BootstrapIntegrationTest.php",
+            "tests/Integration/InertiaDeliveryTest.php",
+            "tests/Integration/TestCase.php",
+            "tests/Integration/fixture/app/Providers/PulsarServiceProvider.php",
+            "tests/Integration/fixture/app/Pulsar/Domain/Billing/Contracts/PaymentGateway.php",
+            "tests/Integration/fixture/app/Pulsar/Domain/Orders/Events/OrderCommitted.php",
+            "tests/Integration/fixture/app/Pulsar/Domain/Orders/Events/OrderPlaced.php",
+            "tests/Integration/fixture/app/Pulsar/Domain/Orders/Listeners/RecordOrderCommitted.php",
+            "tests/Integration/fixture/app/Pulsar/Domain/Orders/Listeners/RecordOrderPlaced.php",
+            "tests/Integration/fixture/app/Pulsar/Domain/Orders/Models/Order.php",
+            "tests/Integration/fixture/app/Pulsar/Domain/Orders/Policies/OrderPolicy.php",
+            "tests/Integration/fixture/app/Pulsar/Infrastructure/Payments/AdminPaymentGateway.php",
+            "tests/Integration/fixture/app/Pulsar/Infrastructure/Payments/FakePaymentGateway.php",
+            "tests/Integration/fixture/app/Pulsar/Infrastructure/Tenancy/ScopedTenantContext.php",
+            "tests/Integration/fixture/app/Pulsar/Infrastructure/Tenancy/TenantContext.php",
+            "tests/Integration/fixture/app/Pulsar/Services/Admin/Modules/Billing/UseCases/AdminPayment.php",
+            "tests/Integration/fixture/app/Pulsar/Services/Internal/Modules/Orders/Commands/RecordOrder.php",
+            "tests/Integration/fixture/app/Pulsar/Services/Internal/Modules/Orders/Jobs/ProcessOrderJob.php",
+            "tests/Integration/fixture/app/Pulsar/Services/Internal/Modules/Orders/UseCases/ProcessOrder.php",
+            "tests/Integration/fixture/app/Pulsar/Support/ProbeState.php",
+            "tests/Integration/fixture/app/User.php",
+            "tests/Integration/fixture/artisan",
+            "tests/Integration/fixture/bootstrap/app.php",
+            "tests/Integration/fixture/bootstrap/cache/.gitignore",
+            "tests/Integration/fixture/bootstrap/cache/packages.php",
+            "tests/Integration/fixture/bootstrap/cache/services.php",
+            "tests/Integration/fixture/bootstrap/providers.php",
+            "tests/Integration/fixture/composer.json",
+            "tests/Integration/fixture/routes/console.php",
+            "tests/Integration/fixture/storage/framework/cache/.gitkeep",
+            "tests/Integration/fixture/storage/framework/sessions/.gitkeep",
+            "tests/Integration/fixture/storage/framework/views/.gitkeep",
+            "tests/Integration/fixture/storage/logs/.gitkeep",
+            "tests/Integration/fixture/storage/logs/laravel.log",
+            "tests/Pest.php",
+            "tests/Unit/ExceptionsTest.php",
+            "tests/Unit/GeneratorTest.php",
+            "tests/Unit/InputValidationTest.php",
+            "tools/documentation-manifest.php"
+        ]
+    },
+    "package": {
+        "name": "faran/pulsar",
+        "version": "0.4.1",
+        "php": {
+            "constraint": "^8.3",
+            "minimum": "8.3.0"
+        }
+    },
+    "links": {
+        "packageRepository": "https://github.com/FaranAli9/laravel-pulsar",
+        "issueTracker": "https://github.com/FaranAli9/laravel-pulsar/issues",
+        "documentationSite": "https://pulsar-arch.com",
+        "documentationRepository": "https://github.com/FaranAli9/pulsar-arch.com"
+    },
+    "compatibility": {
+        "testedPhpVersions": [
+            "8.3",
+            "8.4",
+            "8.5"
+        ],
+        "laravel": [
+            {
+                "major": 12,
+                "testbenchConstraint": "^10.0",
+                "phpVersions": [
+                    "8.3",
+                    "8.4"
+                ]
+            },
+            {
+                "major": 13,
+                "testbenchConstraint": "^11.0",
+                "phpVersions": [
+                    "8.3",
+                    "8.4",
+                    "8.5"
+                ]
+            }
+        ],
+        "evidence": [
+            ".github/workflows/ci.yml",
+            "composer.json",
+            "composer.lock",
+            "phpunit.xml.dist",
+            "tests/Integration/BootstrapIntegrationTest.php",
+            "tests/Integration/InertiaDeliveryTest.php",
+            "tests/Integration/fixture/composer.json"
+        ]
+    },
+    "layers": [
+        {
+            "id": "service",
+            "name": "Service",
+            "rootPattern": "app/Pulsar/Services/{Service}",
+            "evidence": [
+                "ARCHITECTURE.md",
+                "README.md",
+                "src/stubs/context.stub",
+                "src/stubs/skill.stub"
+            ]
+        },
+        {
+            "id": "domain",
+            "name": "Domain",
+            "rootPattern": "app/Pulsar/Domain/{Domain}",
+            "evidence": [
+                "ARCHITECTURE.md",
+                "README.md",
+                "src/stubs/context.stub",
+                "src/stubs/skill.stub"
+            ]
+        },
+        {
+            "id": "infrastructure",
+            "name": "Infrastructure",
+            "rootPattern": "app/Pulsar/Infrastructure/{Area}",
+            "evidence": [
+                "ARCHITECTURE.md",
+                "README.md",
+                "src/stubs/context.stub",
+                "src/stubs/skill.stub"
+            ]
+        }
+    ],
+    "workflowMethods": [
+        {
+            "type": "action",
+            "method": "execute",
+            "stubPath": "src/stubs/action.stub",
+            "evidence": [
+                "ARCHITECTURE.md",
+                "README.md",
+                "src/stubs/action.stub",
+                "tests/Feature/DocumentationConsistencyTest.php"
+            ]
+        },
+        {
+            "type": "operation",
+            "method": "execute",
+            "stubPath": "src/stubs/operation.stub",
+            "evidence": [
+                "ARCHITECTURE.md",
+                "README.md",
+                "src/stubs/operation.stub",
+                "tests/Feature/DocumentationConsistencyTest.php"
+            ]
+        },
+        {
+            "type": "query",
+            "method": "execute",
+            "stubPath": "src/stubs/query.stub",
+            "evidence": [
+                "ARCHITECTURE.md",
+                "README.md",
+                "src/stubs/query.stub",
+                "tests/Feature/DocumentationConsistencyTest.php"
+            ]
+        },
+        {
+            "type": "use-case",
+            "method": "execute",
+            "stubPath": "src/stubs/use-case.stub",
+            "evidence": [
+                "ARCHITECTURE.md",
+                "README.md",
+                "src/stubs/use-case.stub",
+                "tests/Feature/DocumentationConsistencyTest.php"
+            ]
+        }
+    ],
+    "commands": [
+        {
+            "name": "install",
+            "category": "utility",
+            "description": "Wire Pulsar discovery and its application service provider",
+            "synopsis": "install [--dry-run] [--force]",
+            "class": "Faran\\Pulsar\\Commands\\InstallCommand",
+            "source": "src/Commands/InstallCommand.php",
+            "arguments": [],
+            "options": [
+                {
+                    "name": "dry-run",
+                    "description": "Print the planned diff without writing files",
+                    "shortcuts": [],
+                    "valueMode": "none",
+                    "array": false,
+                    "negatable": false,
+                    "default": false
+                },
+                {
+                    "name": "force",
+                    "description": "Re-apply the generated provider while preserving wiring",
+                    "shortcuts": [],
+                    "valueMode": "none",
+                    "array": false,
+                    "negatable": false,
+                    "default": false
+                }
+            ]
+        },
+        {
+            "name": "make:action",
+            "category": "domain",
+            "description": "Create a new domain action class",
+            "synopsis": "make:action <name> <domain>",
+            "class": "Faran\\Pulsar\\Commands\\MakeActionCommand",
+            "source": "src/Commands/MakeActionCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the action",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "domain",
+                    "description": "The name of the domain",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "make:adapter",
+            "category": "infrastructure",
+            "description": "Create a new infrastructure adapter",
+            "synopsis": "make:adapter [--contract CONTRACT] [--domain DOMAIN] [--] <name> <area>",
+            "class": "Faran\\Pulsar\\Commands\\MakeAdapterCommand",
+            "source": "src/Commands/MakeAdapterCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the adapter",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "area",
+                    "description": "The infrastructure capability area",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": [
+                {
+                    "name": "contract",
+                    "description": "The Contract FQCN or capability name",
+                    "shortcuts": [],
+                    "valueMode": "required",
+                    "array": false,
+                    "negatable": false,
+                    "default": null
+                },
+                {
+                    "name": "domain",
+                    "description": "The domain that owns the Contract",
+                    "shortcuts": [],
+                    "valueMode": "required",
+                    "array": false,
+                    "negatable": false,
+                    "default": null
+                }
+            ]
+        },
+        {
+            "name": "make:command",
+            "category": "service",
+            "description": "Create a new application console command",
+            "synopsis": "make:command [--signature SIGNATURE] [--] <name> <module> <service>",
+            "class": "Faran\\Pulsar\\Commands\\MakeCommandCommand",
+            "source": "src/Commands/MakeCommandCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the command",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "module",
+                    "description": "The name of the module",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "service",
+                    "description": "The name of the service",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": [
+                {
+                    "name": "signature",
+                    "description": "The Artisan command signature",
+                    "shortcuts": [],
+                    "valueMode": "required",
+                    "array": false,
+                    "negatable": false,
+                    "default": null
+                }
+            ]
+        },
+        {
+            "name": "make:contract",
+            "category": "domain",
+            "description": "Create a new domain contract interface",
+            "synopsis": "make:contract <name> <domain>",
+            "class": "Faran\\Pulsar\\Commands\\MakeContractCommand",
+            "source": "src/Commands/MakeContractCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The capability name of the contract",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "domain",
+                    "description": "The name of the owning domain",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "make:controller",
+            "category": "service",
+            "description": "Create a new Controller in a Service Module",
+            "synopsis": "make:controller [-r|--resource] [--] <name> <module> <service>",
+            "class": "Faran\\Pulsar\\Commands\\MakeControllerCommand",
+            "source": "src/Commands/MakeControllerCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the controller",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "module",
+                    "description": "The name of the module",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "service",
+                    "description": "The name of the service",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": [
+                {
+                    "name": "resource",
+                    "description": "Generate a resourceful controller with CRUD methods",
+                    "shortcuts": [
+                        "r"
+                    ],
+                    "valueMode": "none",
+                    "array": false,
+                    "negatable": false,
+                    "default": false
+                }
+            ]
+        },
+        {
+            "name": "make:domain",
+            "category": "domain",
+            "description": "Create a new domain",
+            "synopsis": "make:domain <name>",
+            "class": "Faran\\Pulsar\\Commands\\MakeDomainCommand",
+            "source": "src/Commands/MakeDomainCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the domain",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "make:dto",
+            "category": "domain",
+            "description": "Create a new domain DTO class",
+            "synopsis": "make:dto <name> <domain>",
+            "class": "Faran\\Pulsar\\Commands\\MakeDtoCommand",
+            "source": "src/Commands/MakeDtoCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the DTO",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "domain",
+                    "description": "The name of the domain",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "make:enum",
+            "category": "domain",
+            "description": "Create a new domain enum",
+            "synopsis": "make:enum <name> <domain>",
+            "class": "Faran\\Pulsar\\Commands\\MakeEnumCommand",
+            "source": "src/Commands/MakeEnumCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the enum",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "domain",
+                    "description": "The name of the domain",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "make:event",
+            "category": "domain",
+            "description": "Create a new domain event class",
+            "synopsis": "make:event <name> <domain>",
+            "class": "Faran\\Pulsar\\Commands\\MakeEventCommand",
+            "source": "src/Commands/MakeEventCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the event",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "domain",
+                    "description": "The name of the domain",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "make:exception",
+            "category": "domain",
+            "description": "Create a new domain exception class",
+            "synopsis": "make:exception <name> <domain>",
+            "class": "Faran\\Pulsar\\Commands\\MakeExceptionCommand",
+            "source": "src/Commands/MakeExceptionCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the exception",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "domain",
+                    "description": "The name of the domain",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "make:job",
+            "category": "service",
+            "description": "Create a new workflow-entrypoint job",
+            "synopsis": "make:job <name> <module> <service>",
+            "class": "Faran\\Pulsar\\Commands\\MakeJobCommand",
+            "source": "src/Commands/MakeJobCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the job",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "module",
+                    "description": "The name of the module",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "service",
+                    "description": "The name of the service",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "make:listener",
+            "category": "domain",
+            "description": "Create a new domain event listener",
+            "synopsis": "make:listener [--event EVENT] [--queued] [--] <name> <domain>",
+            "class": "Faran\\Pulsar\\Commands\\MakeListenerCommand",
+            "source": "src/Commands/MakeListenerCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the listener",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "domain",
+                    "description": "The name of the domain",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": [
+                {
+                    "name": "event",
+                    "description": "The event class or FQCN to listen for",
+                    "shortcuts": [],
+                    "valueMode": "required",
+                    "array": false,
+                    "negatable": false,
+                    "default": null
+                },
+                {
+                    "name": "queued",
+                    "description": "Generate an after-commit queued listener",
+                    "shortcuts": [],
+                    "valueMode": "none",
+                    "array": false,
+                    "negatable": false,
+                    "default": false
+                }
+            ]
+        },
+        {
+            "name": "make:mailable",
+            "category": "domain",
+            "description": "Create a new domain mailable",
+            "synopsis": "make:mailable <name> <domain>",
+            "class": "Faran\\Pulsar\\Commands\\MakeMailableCommand",
+            "source": "src/Commands/MakeMailableCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the mailable",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "domain",
+                    "description": "The name of the domain",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "make:model",
+            "category": "domain",
+            "description": "Create a new domain model class",
+            "synopsis": "make:model <name> <domain>",
+            "class": "Faran\\Pulsar\\Commands\\MakeModelCommand",
+            "source": "src/Commands/MakeModelCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the model",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "domain",
+                    "description": "The name of the domain",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "make:notification",
+            "category": "domain",
+            "description": "Create a new domain notification",
+            "synopsis": "make:notification <name> <domain>",
+            "class": "Faran\\Pulsar\\Commands\\MakeNotificationCommand",
+            "source": "src/Commands/MakeNotificationCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the notification",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "domain",
+                    "description": "The name of the domain",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "make:operation",
+            "category": "service",
+            "description": "Create a new operation class",
+            "synopsis": "make:operation <name> <module> <service>",
+            "class": "Faran\\Pulsar\\Commands\\MakeOperationCommand",
+            "source": "src/Commands/MakeOperationCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the operation",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "module",
+                    "description": "The name of the module",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "service",
+                    "description": "The name of the service",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "make:policy",
+            "category": "domain",
+            "description": "Create a new domain policy class",
+            "synopsis": "make:policy [--model MODEL] [--] <name> <domain>",
+            "class": "Faran\\Pulsar\\Commands\\MakePolicyCommand",
+            "source": "src/Commands/MakePolicyCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the policy",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "domain",
+                    "description": "The name of the domain",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": [
+                {
+                    "name": "model",
+                    "description": "The domain model protected by the policy",
+                    "shortcuts": [],
+                    "valueMode": "required",
+                    "array": false,
+                    "negatable": false,
+                    "default": null
+                }
+            ]
+        },
+        {
+            "name": "make:query",
+            "category": "domain",
+            "description": "Create a new domain query class",
+            "synopsis": "make:query <name> <domain>",
+            "class": "Faran\\Pulsar\\Commands\\MakeQueryCommand",
+            "source": "src/Commands/MakeQueryCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the query",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "domain",
+                    "description": "The name of the domain",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "make:request",
+            "category": "service",
+            "description": "Create a new Form Request in a Service Module",
+            "synopsis": "make:request <name> <module> <service>",
+            "class": "Faran\\Pulsar\\Commands\\MakeRequestCommand",
+            "source": "src/Commands/MakeRequestCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the request",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "module",
+                    "description": "The name of the module",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "service",
+                    "description": "The name of the service",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "make:resource",
+            "category": "service",
+            "description": "Create a new service-layer HTTP resource",
+            "synopsis": "make:resource [--collection] [--] <name> <module> <service>",
+            "class": "Faran\\Pulsar\\Commands\\MakeResourceCommand",
+            "source": "src/Commands/MakeResourceCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the resource",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "module",
+                    "description": "The name of the module",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "service",
+                    "description": "The name of the service",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": [
+                {
+                    "name": "collection",
+                    "description": "Generate a resource collection",
+                    "shortcuts": [],
+                    "valueMode": "none",
+                    "array": false,
+                    "negatable": false,
+                    "default": false
+                }
+            ]
+        },
+        {
+            "name": "make:service",
+            "category": "service",
+            "description": "Create a new Service",
+            "synopsis": "make:service [--web] [--] <name>",
+            "class": "Faran\\Pulsar\\Commands\\MakeServiceCommand",
+            "source": "src/Commands/MakeServiceCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the service",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": [
+                {
+                    "name": "web",
+                    "description": "Generate session-backed browser routes",
+                    "shortcuts": [],
+                    "valueMode": "none",
+                    "array": false,
+                    "negatable": false,
+                    "default": false
+                }
+            ]
+        },
+        {
+            "name": "make:use-case",
+            "category": "service",
+            "description": "Create a new UseCase in a Service Module",
+            "synopsis": "make:use-case <name> <module> <service>",
+            "class": "Faran\\Pulsar\\Commands\\MakeUseCaseCommand",
+            "source": "src/Commands/MakeUseCaseCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the use case",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "module",
+                    "description": "The name of the module",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "service",
+                    "description": "The name of the service",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "make:value-object",
+            "category": "domain",
+            "description": "Create a new domain Value Object",
+            "synopsis": "make:value-object <name> <domain>",
+            "class": "Faran\\Pulsar\\Commands\\MakeValueObjectCommand",
+            "source": "src/Commands/MakeValueObjectCommand.php",
+            "arguments": [
+                {
+                    "name": "name",
+                    "description": "The name of the Value Object",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                },
+                {
+                    "name": "domain",
+                    "description": "The name of the domain",
+                    "mode": "required",
+                    "array": false,
+                    "default": null
+                }
+            ],
+            "options": []
+        },
+        {
+            "name": "ping",
+            "category": "utility",
+            "description": "Pulsar sanity check",
+            "synopsis": "ping",
+            "class": "Faran\\Pulsar\\Commands\\PingCommand",
+            "source": "src/Commands/PingCommand.php",
+            "arguments": [],
+            "options": []
+        },
+        {
+            "name": "publish:context",
+            "category": "publishing",
+            "description": "Publish architecture context file for AI assistants",
+            "synopsis": "publish:context [-f|--force] [-p|--path PATH]",
+            "class": "Faran\\Pulsar\\Commands\\PublishContextCommand",
+            "source": "src/Commands/PublishContextCommand.php",
+            "arguments": [],
+            "options": [
+                {
+                    "name": "force",
+                    "description": "Overwrite existing context file",
+                    "shortcuts": [
+                        "f"
+                    ],
+                    "valueMode": "none",
+                    "array": false,
+                    "negatable": false,
+                    "default": false
+                },
+                {
+                    "name": "path",
+                    "description": "Custom output path (default: PULSAR.md)",
+                    "shortcuts": [
+                        "p"
+                    ],
+                    "valueMode": "required",
+                    "array": false,
+                    "negatable": false,
+                    "default": null
+                }
+            ]
+        },
+        {
+            "name": "publish:skill",
+            "category": "publishing",
+            "description": "Publish Claude Code skill for Pulsar architecture enforcement",
+            "synopsis": "publish:skill [-f|--force] [-p|--path PATH]",
+            "class": "Faran\\Pulsar\\Commands\\PublishSkillCommand",
+            "source": "src/Commands/PublishSkillCommand.php",
+            "arguments": [],
+            "options": [
+                {
+                    "name": "force",
+                    "description": "Overwrite existing skill file",
+                    "shortcuts": [
+                        "f"
+                    ],
+                    "valueMode": "none",
+                    "array": false,
+                    "negatable": false,
+                    "default": false
+                },
+                {
+                    "name": "path",
+                    "description": "Custom output path (default: .claude/skills/pulsar/SKILL.md)",
+                    "shortcuts": [
+                        "p"
+                    ],
+                    "valueMode": "required",
+                    "array": false,
+                    "negatable": false,
+                    "default": null
+                }
+            ]
+        }
+    ],
+    "generators": [
+        {
+            "id": "action",
+            "class": "Faran\\Pulsar\\Generators\\ActionGenerator",
+            "source": "src/Generators/ActionGenerator.php",
+            "command": "make:action",
+            "type": "action",
+            "layer": "domain",
+            "outputPatterns": [
+                "app/Pulsar/Domain/{Domain}/Actions/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/action.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeActionCommand.php",
+                "src/Generators/ActionGenerator.php",
+                "src/stubs/action.stub",
+                "tests/Feature/ActionGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "adapter",
+            "class": "Faran\\Pulsar\\Generators\\AdapterGenerator",
+            "source": "src/Generators/AdapterGenerator.php",
+            "command": "make:adapter",
+            "type": "adapter",
+            "layer": "infrastructure",
+            "outputPatterns": [
+                "app/Pulsar/Infrastructure/{Area}/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/adapter.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeAdapterCommand.php",
+                "src/Generators/AdapterGenerator.php",
+                "src/stubs/adapter.stub",
+                "tests/Feature/AdapterGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "command",
+            "class": "Faran\\Pulsar\\Generators\\CommandGenerator",
+            "source": "src/Generators/CommandGenerator.php",
+            "command": "make:command",
+            "type": "command",
+            "layer": "service",
+            "outputPatterns": [
+                "app/Pulsar/Services/{Service}/Modules/{Module}/Commands/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/command.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeCommandCommand.php",
+                "src/Generators/CommandGenerator.php",
+                "src/stubs/command.stub",
+                "tests/Feature/CommandGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "context",
+            "class": "Faran\\Pulsar\\Generators\\ContextGenerator",
+            "source": "src/Generators/ContextGenerator.php",
+            "command": "publish:context",
+            "type": null,
+            "layer": null,
+            "outputPatterns": [
+                "PULSAR.md",
+                "{Path}"
+            ],
+            "stubPaths": [
+                "src/stubs/context.stub"
+            ],
+            "evidence": [
+                "src/Commands/PublishContextCommand.php",
+                "src/Generators/ContextGenerator.php",
+                "src/stubs/context.stub",
+                "tests/Feature/ContextGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "contract",
+            "class": "Faran\\Pulsar\\Generators\\ContractGenerator",
+            "source": "src/Generators/ContractGenerator.php",
+            "command": "make:contract",
+            "type": "contract",
+            "layer": "domain",
+            "outputPatterns": [
+                "app/Pulsar/Domain/{Domain}/Contracts/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/contract.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeContractCommand.php",
+                "src/Generators/ContractGenerator.php",
+                "src/stubs/contract.stub",
+                "tests/Feature/ContractGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "controller",
+            "class": "Faran\\Pulsar\\Generators\\ControllerGenerator",
+            "source": "src/Generators/ControllerGenerator.php",
+            "command": "make:controller",
+            "type": "controller",
+            "layer": "service",
+            "outputPatterns": [
+                "app/Pulsar/Services/{Service}/Modules/{Module}/Controllers/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/controller-plain.stub",
+                "src/stubs/controller-resource.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeControllerCommand.php",
+                "src/Generators/ControllerGenerator.php",
+                "src/stubs/controller-plain.stub",
+                "src/stubs/controller-resource.stub",
+                "tests/Feature/ControllerGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "domain",
+            "class": "Faran\\Pulsar\\Generators\\DomainGenerator",
+            "source": "src/Generators/DomainGenerator.php",
+            "command": "make:domain",
+            "type": "domain",
+            "layer": "domain",
+            "outputPatterns": [
+                "app/Pulsar/Domain/{Name}/.gitkeep"
+            ],
+            "stubPaths": [],
+            "evidence": [
+                "src/Commands/MakeDomainCommand.php",
+                "src/Generators/DomainGenerator.php",
+                "tests/Feature/DomainGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "dto",
+            "class": "Faran\\Pulsar\\Generators\\DtoGenerator",
+            "source": "src/Generators/DtoGenerator.php",
+            "command": "make:dto",
+            "type": "dto",
+            "layer": "domain",
+            "outputPatterns": [
+                "app/Pulsar/Domain/{Domain}/DTOs/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/dto.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeDtoCommand.php",
+                "src/Generators/DtoGenerator.php",
+                "src/stubs/dto.stub",
+                "tests/Feature/DtoGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "enum",
+            "class": "Faran\\Pulsar\\Generators\\EnumGenerator",
+            "source": "src/Generators/EnumGenerator.php",
+            "command": "make:enum",
+            "type": "enum",
+            "layer": "domain",
+            "outputPatterns": [
+                "app/Pulsar/Domain/{Domain}/Enums/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/enum.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeEnumCommand.php",
+                "src/Generators/EnumGenerator.php",
+                "src/stubs/enum.stub",
+                "tests/Feature/EnumGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "event",
+            "class": "Faran\\Pulsar\\Generators\\EventGenerator",
+            "source": "src/Generators/EventGenerator.php",
+            "command": "make:event",
+            "type": "event",
+            "layer": "domain",
+            "outputPatterns": [
+                "app/Pulsar/Domain/{Domain}/Events/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/event.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeEventCommand.php",
+                "src/Generators/EventGenerator.php",
+                "src/stubs/event.stub",
+                "tests/Feature/EventGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "exception",
+            "class": "Faran\\Pulsar\\Generators\\ExceptionGenerator",
+            "source": "src/Generators/ExceptionGenerator.php",
+            "command": "make:exception",
+            "type": "domain-exception",
+            "layer": "domain",
+            "outputPatterns": [
+                "app/Pulsar/Domain/{Domain}/Exceptions/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/exception.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeExceptionCommand.php",
+                "src/Generators/ExceptionGenerator.php",
+                "src/stubs/exception.stub",
+                "tests/Feature/ExceptionGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "install",
+            "class": "Faran\\Pulsar\\Generators\\InstallGenerator",
+            "source": "src/Generators/InstallGenerator.php",
+            "command": "install",
+            "type": null,
+            "layer": null,
+            "outputPatterns": [
+                "app/Providers/PulsarServiceProvider.php",
+                "bootstrap/app.php",
+                "bootstrap/app.php.pulsar.bak{.N}",
+                "bootstrap/providers.php"
+            ],
+            "stubPaths": [
+                "src/stubs/pulsar-service-provider.stub"
+            ],
+            "evidence": [
+                "src/Commands/InstallCommand.php",
+                "src/Generators/InstallGenerator.php",
+                "src/stubs/pulsar-service-provider.stub",
+                "tests/Feature/InstallGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "job",
+            "class": "Faran\\Pulsar\\Generators\\JobGenerator",
+            "source": "src/Generators/JobGenerator.php",
+            "command": "make:job",
+            "type": "job",
+            "layer": "service",
+            "outputPatterns": [
+                "app/Pulsar/Services/{Service}/Modules/{Module}/Jobs/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/job.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeJobCommand.php",
+                "src/Generators/JobGenerator.php",
+                "src/stubs/job.stub",
+                "tests/Feature/JobGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "listener",
+            "class": "Faran\\Pulsar\\Generators\\ListenerGenerator",
+            "source": "src/Generators/ListenerGenerator.php",
+            "command": "make:listener",
+            "type": "listener",
+            "layer": "domain",
+            "outputPatterns": [
+                "app/Pulsar/Domain/{Domain}/Listeners/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/listener-queued.stub",
+                "src/stubs/listener.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeListenerCommand.php",
+                "src/Generators/ListenerGenerator.php",
+                "src/stubs/listener-queued.stub",
+                "src/stubs/listener.stub",
+                "tests/Feature/ListenerGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "mailable",
+            "class": "Faran\\Pulsar\\Generators\\MailableGenerator",
+            "source": "src/Generators/MailableGenerator.php",
+            "command": "make:mailable",
+            "type": "mailable",
+            "layer": "domain",
+            "outputPatterns": [
+                "app/Pulsar/Domain/{Domain}/Mail/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/mailable.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeMailableCommand.php",
+                "src/Generators/MailableGenerator.php",
+                "src/stubs/mailable.stub",
+                "tests/Feature/MailableGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "model",
+            "class": "Faran\\Pulsar\\Generators\\ModelGenerator",
+            "source": "src/Generators/ModelGenerator.php",
+            "command": "make:model",
+            "type": "model",
+            "layer": "domain",
+            "outputPatterns": [
+                "app/Pulsar/Domain/{Domain}/Models/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/model.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeModelCommand.php",
+                "src/Generators/ModelGenerator.php",
+                "src/stubs/model.stub",
+                "tests/Feature/ModelGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "notification",
+            "class": "Faran\\Pulsar\\Generators\\NotificationGenerator",
+            "source": "src/Generators/NotificationGenerator.php",
+            "command": "make:notification",
+            "type": "notification",
+            "layer": "domain",
+            "outputPatterns": [
+                "app/Pulsar/Domain/{Domain}/Notifications/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/notification.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeNotificationCommand.php",
+                "src/Generators/NotificationGenerator.php",
+                "src/stubs/notification.stub",
+                "tests/Feature/NotificationGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "operation",
+            "class": "Faran\\Pulsar\\Generators\\OperationGenerator",
+            "source": "src/Generators/OperationGenerator.php",
+            "command": "make:operation",
+            "type": "operation",
+            "layer": "service",
+            "outputPatterns": [
+                "app/Pulsar/Services/{Service}/Modules/{Module}/Operations/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/operation.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeOperationCommand.php",
+                "src/Generators/OperationGenerator.php",
+                "src/stubs/operation.stub",
+                "tests/Feature/OperationGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "policy",
+            "class": "Faran\\Pulsar\\Generators\\PolicyGenerator",
+            "source": "src/Generators/PolicyGenerator.php",
+            "command": "make:policy",
+            "type": "policy",
+            "layer": "domain",
+            "outputPatterns": [
+                "app/Pulsar/Domain/{Domain}/Policies/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/policy-model.stub",
+                "src/stubs/policy.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakePolicyCommand.php",
+                "src/Generators/PolicyGenerator.php",
+                "src/stubs/policy-model.stub",
+                "src/stubs/policy.stub",
+                "tests/Feature/PolicyGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "query",
+            "class": "Faran\\Pulsar\\Generators\\QueryGenerator",
+            "source": "src/Generators/QueryGenerator.php",
+            "command": "make:query",
+            "type": "query",
+            "layer": "domain",
+            "outputPatterns": [
+                "app/Pulsar/Domain/{Domain}/Queries/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/query.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeQueryCommand.php",
+                "src/Generators/QueryGenerator.php",
+                "src/stubs/query.stub",
+                "tests/Feature/QueryGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "request",
+            "class": "Faran\\Pulsar\\Generators\\RequestGenerator",
+            "source": "src/Generators/RequestGenerator.php",
+            "command": "make:request",
+            "type": "request",
+            "layer": "service",
+            "outputPatterns": [
+                "app/Pulsar/Services/{Service}/Modules/{Module}/Requests/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/request.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeRequestCommand.php",
+                "src/Generators/RequestGenerator.php",
+                "src/stubs/request.stub",
+                "tests/Feature/RequestGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "resource",
+            "class": "Faran\\Pulsar\\Generators\\ResourceGenerator",
+            "source": "src/Generators/ResourceGenerator.php",
+            "command": "make:resource",
+            "type": "resource",
+            "layer": "service",
+            "outputPatterns": [
+                "app/Pulsar/Services/{Service}/Modules/{Module}/Resources/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/resource-collection.stub",
+                "src/stubs/resource.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeResourceCommand.php",
+                "src/Generators/ResourceGenerator.php",
+                "src/stubs/resource-collection.stub",
+                "src/stubs/resource.stub",
+                "tests/Feature/ResourceGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "service",
+            "class": "Faran\\Pulsar\\Generators\\ServiceGenerator",
+            "source": "src/Generators/ServiceGenerator.php",
+            "command": "make:service",
+            "type": "service",
+            "layer": "service",
+            "outputPatterns": [
+                "app/Pulsar/Services/{Service}/Modules/.gitkeep",
+                "app/Pulsar/Services/{Service}/Providers/RouteServiceProvider.php",
+                "app/Pulsar/Services/{Service}/Providers/{Service}ServiceProvider.php",
+                "app/Pulsar/Services/{Service}/Routes/api.php",
+                "app/Pulsar/Services/{Service}/Routes/web.php"
+            ],
+            "stubPaths": [
+                "src/stubs/route-service-provider-web.stub",
+                "src/stubs/route-service-provider.stub",
+                "src/stubs/routes-api.stub",
+                "src/stubs/routes-web.stub",
+                "src/stubs/service-provider.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeServiceCommand.php",
+                "src/Generators/ServiceGenerator.php",
+                "src/stubs/route-service-provider-web.stub",
+                "src/stubs/route-service-provider.stub",
+                "src/stubs/routes-api.stub",
+                "src/stubs/routes-web.stub",
+                "src/stubs/service-provider.stub",
+                "tests/Feature/ServiceGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "skill",
+            "class": "Faran\\Pulsar\\Generators\\SkillGenerator",
+            "source": "src/Generators/SkillGenerator.php",
+            "command": "publish:skill",
+            "type": null,
+            "layer": null,
+            "outputPatterns": [
+                ".claude/skills/pulsar/SKILL.md",
+                "{Path}"
+            ],
+            "stubPaths": [
+                "src/stubs/skill.stub"
+            ],
+            "evidence": [
+                "src/Commands/PublishSkillCommand.php",
+                "src/Generators/SkillGenerator.php",
+                "src/stubs/skill.stub",
+                "tests/Feature/SkillGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "use-case",
+            "class": "Faran\\Pulsar\\Generators\\UseCaseGenerator",
+            "source": "src/Generators/UseCaseGenerator.php",
+            "command": "make:use-case",
+            "type": "use-case",
+            "layer": "service",
+            "outputPatterns": [
+                "app/Pulsar/Services/{Service}/Modules/{Module}/UseCases/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/use-case.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeUseCaseCommand.php",
+                "src/Generators/UseCaseGenerator.php",
+                "src/stubs/use-case.stub",
+                "tests/Feature/UseCaseGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "value-object",
+            "class": "Faran\\Pulsar\\Generators\\ValueObjectGenerator",
+            "source": "src/Generators/ValueObjectGenerator.php",
+            "command": "make:value-object",
+            "type": "value-object",
+            "layer": "domain",
+            "outputPatterns": [
+                "app/Pulsar/Domain/{Domain}/ValueObjects/{Name}.php"
+            ],
+            "stubPaths": [
+                "src/stubs/value-object.stub"
+            ],
+            "evidence": [
+                "src/Commands/MakeValueObjectCommand.php",
+                "src/Generators/ValueObjectGenerator.php",
+                "src/stubs/value-object.stub",
+                "tests/Feature/ValueObjectGeneratorTest.php"
+            ]
+        }
+    ],
+    "types": [
+        {
+            "id": "action",
+            "name": "Action",
+            "layer": "domain",
+            "pathPattern": "app/Pulsar/Domain/{Domain}/Actions/{Name}.php",
+            "command": "make:action",
+            "generator": "action",
+            "workflowMethod": "execute",
+            "evidence": [
+                "src/Commands/MakeActionCommand.php",
+                "src/Generators/ActionGenerator.php",
+                "src/stubs/action.stub",
+                "tests/Feature/ActionGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "adapter",
+            "name": "Adapter",
+            "layer": "infrastructure",
+            "pathPattern": "app/Pulsar/Infrastructure/{Area}/{Name}.php",
+            "command": "make:adapter",
+            "generator": "adapter",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeAdapterCommand.php",
+                "src/Generators/AdapterGenerator.php",
+                "src/stubs/adapter.stub",
+                "tests/Feature/AdapterGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "command",
+            "name": "Command",
+            "layer": "service",
+            "pathPattern": "app/Pulsar/Services/{Service}/Modules/{Module}/Commands/{Name}.php",
+            "command": "make:command",
+            "generator": "command",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeCommandCommand.php",
+                "src/Generators/CommandGenerator.php",
+                "src/stubs/command.stub",
+                "tests/Feature/CommandGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "contract",
+            "name": "Contract",
+            "layer": "domain",
+            "pathPattern": "app/Pulsar/Domain/{Domain}/Contracts/{Name}.php",
+            "command": "make:contract",
+            "generator": "contract",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeContractCommand.php",
+                "src/Generators/ContractGenerator.php",
+                "src/stubs/contract.stub",
+                "tests/Feature/ContractGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "controller",
+            "name": "Controller",
+            "layer": "service",
+            "pathPattern": "app/Pulsar/Services/{Service}/Modules/{Module}/Controllers/{Name}.php",
+            "command": "make:controller",
+            "generator": "controller",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeControllerCommand.php",
+                "src/Generators/ControllerGenerator.php",
+                "src/stubs/controller-plain.stub",
+                "src/stubs/controller-resource.stub",
+                "tests/Feature/ControllerGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "domain",
+            "name": "Domain",
+            "layer": "domain",
+            "pathPattern": "app/Pulsar/Domain/{Domain}",
+            "command": "make:domain",
+            "generator": "domain",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeDomainCommand.php",
+                "src/Generators/DomainGenerator.php",
+                "tests/Feature/DomainGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "domain-exception",
+            "name": "Domain Exception",
+            "layer": "domain",
+            "pathPattern": "app/Pulsar/Domain/{Domain}/Exceptions/{Name}.php",
+            "command": "make:exception",
+            "generator": "exception",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeExceptionCommand.php",
+                "src/Generators/ExceptionGenerator.php",
+                "src/stubs/exception.stub",
+                "tests/Feature/ExceptionGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "dto",
+            "name": "DTO",
+            "layer": "domain",
+            "pathPattern": "app/Pulsar/Domain/{Domain}/DTOs/{Name}.php",
+            "command": "make:dto",
+            "generator": "dto",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeDtoCommand.php",
+                "src/Generators/DtoGenerator.php",
+                "src/stubs/dto.stub",
+                "tests/Feature/DtoGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "enum",
+            "name": "Enum",
+            "layer": "domain",
+            "pathPattern": "app/Pulsar/Domain/{Domain}/Enums/{Name}.php",
+            "command": "make:enum",
+            "generator": "enum",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeEnumCommand.php",
+                "src/Generators/EnumGenerator.php",
+                "src/stubs/enum.stub",
+                "tests/Feature/EnumGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "event",
+            "name": "Event",
+            "layer": "domain",
+            "pathPattern": "app/Pulsar/Domain/{Domain}/Events/{Name}.php",
+            "command": "make:event",
+            "generator": "event",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeEventCommand.php",
+                "src/Generators/EventGenerator.php",
+                "src/stubs/event.stub",
+                "tests/Feature/EventGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "job",
+            "name": "Job",
+            "layer": "service",
+            "pathPattern": "app/Pulsar/Services/{Service}/Modules/{Module}/Jobs/{Name}.php",
+            "command": "make:job",
+            "generator": "job",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeJobCommand.php",
+                "src/Generators/JobGenerator.php",
+                "src/stubs/job.stub",
+                "tests/Feature/JobGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "listener",
+            "name": "Listener",
+            "layer": "domain",
+            "pathPattern": "app/Pulsar/Domain/{Domain}/Listeners/{Name}.php",
+            "command": "make:listener",
+            "generator": "listener",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeListenerCommand.php",
+                "src/Generators/ListenerGenerator.php",
+                "src/stubs/listener-queued.stub",
+                "src/stubs/listener.stub",
+                "tests/Feature/ListenerGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "mailable",
+            "name": "Mailable",
+            "layer": "domain",
+            "pathPattern": "app/Pulsar/Domain/{Domain}/Mail/{Name}.php",
+            "command": "make:mailable",
+            "generator": "mailable",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeMailableCommand.php",
+                "src/Generators/MailableGenerator.php",
+                "src/stubs/mailable.stub",
+                "tests/Feature/MailableGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "model",
+            "name": "Model",
+            "layer": "domain",
+            "pathPattern": "app/Pulsar/Domain/{Domain}/Models/{Name}.php",
+            "command": "make:model",
+            "generator": "model",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeModelCommand.php",
+                "src/Generators/ModelGenerator.php",
+                "src/stubs/model.stub",
+                "tests/Feature/ModelGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "module",
+            "name": "Module",
+            "layer": "service",
+            "pathPattern": "app/Pulsar/Services/{Service}/Modules/{Module}",
+            "command": null,
+            "generator": null,
+            "workflowMethod": null,
+            "evidence": [
+                "ARCHITECTURE.md",
+                "README.md",
+                "src/stubs/context.stub",
+                "src/stubs/skill.stub"
+            ]
+        },
+        {
+            "id": "notification",
+            "name": "Notification",
+            "layer": "domain",
+            "pathPattern": "app/Pulsar/Domain/{Domain}/Notifications/{Name}.php",
+            "command": "make:notification",
+            "generator": "notification",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeNotificationCommand.php",
+                "src/Generators/NotificationGenerator.php",
+                "src/stubs/notification.stub",
+                "tests/Feature/NotificationGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "operation",
+            "name": "Operation",
+            "layer": "service",
+            "pathPattern": "app/Pulsar/Services/{Service}/Modules/{Module}/Operations/{Name}.php",
+            "command": "make:operation",
+            "generator": "operation",
+            "workflowMethod": "execute",
+            "evidence": [
+                "src/Commands/MakeOperationCommand.php",
+                "src/Generators/OperationGenerator.php",
+                "src/stubs/operation.stub",
+                "tests/Feature/OperationGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "policy",
+            "name": "Policy",
+            "layer": "domain",
+            "pathPattern": "app/Pulsar/Domain/{Domain}/Policies/{Name}.php",
+            "command": "make:policy",
+            "generator": "policy",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakePolicyCommand.php",
+                "src/Generators/PolicyGenerator.php",
+                "src/stubs/policy-model.stub",
+                "src/stubs/policy.stub",
+                "tests/Feature/PolicyGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "query",
+            "name": "Query",
+            "layer": "domain",
+            "pathPattern": "app/Pulsar/Domain/{Domain}/Queries/{Name}.php",
+            "command": "make:query",
+            "generator": "query",
+            "workflowMethod": "execute",
+            "evidence": [
+                "src/Commands/MakeQueryCommand.php",
+                "src/Generators/QueryGenerator.php",
+                "src/stubs/query.stub",
+                "tests/Feature/QueryGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "request",
+            "name": "Request",
+            "layer": "service",
+            "pathPattern": "app/Pulsar/Services/{Service}/Modules/{Module}/Requests/{Name}.php",
+            "command": "make:request",
+            "generator": "request",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeRequestCommand.php",
+                "src/Generators/RequestGenerator.php",
+                "src/stubs/request.stub",
+                "tests/Feature/RequestGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "resource",
+            "name": "Resource",
+            "layer": "service",
+            "pathPattern": "app/Pulsar/Services/{Service}/Modules/{Module}/Resources/{Name}.php",
+            "command": "make:resource",
+            "generator": "resource",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeResourceCommand.php",
+                "src/Generators/ResourceGenerator.php",
+                "src/stubs/resource-collection.stub",
+                "src/stubs/resource.stub",
+                "tests/Feature/ResourceGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "service",
+            "name": "Service",
+            "layer": "service",
+            "pathPattern": "app/Pulsar/Services/{Service}",
+            "command": "make:service",
+            "generator": "service",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeServiceCommand.php",
+                "src/Generators/ServiceGenerator.php",
+                "src/stubs/route-service-provider-web.stub",
+                "src/stubs/route-service-provider.stub",
+                "src/stubs/routes-api.stub",
+                "src/stubs/routes-web.stub",
+                "src/stubs/service-provider.stub",
+                "tests/Feature/ServiceGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "use-case",
+            "name": "UseCase",
+            "layer": "service",
+            "pathPattern": "app/Pulsar/Services/{Service}/Modules/{Module}/UseCases/{Name}.php",
+            "command": "make:use-case",
+            "generator": "use-case",
+            "workflowMethod": "execute",
+            "evidence": [
+                "src/Commands/MakeUseCaseCommand.php",
+                "src/Generators/UseCaseGenerator.php",
+                "src/stubs/use-case.stub",
+                "tests/Feature/UseCaseGeneratorTest.php"
+            ]
+        },
+        {
+            "id": "value-object",
+            "name": "Value Object",
+            "layer": "domain",
+            "pathPattern": "app/Pulsar/Domain/{Domain}/ValueObjects/{Name}.php",
+            "command": "make:value-object",
+            "generator": "value-object",
+            "workflowMethod": null,
+            "evidence": [
+                "src/Commands/MakeValueObjectCommand.php",
+                "src/Generators/ValueObjectGenerator.php",
+                "src/stubs/value-object.stub",
+                "tests/Feature/ValueObjectGeneratorTest.php"
+            ]
+        }
+    ],
+    "documents": [
+        {
+            "id": "architecture",
+            "path": "ARCHITECTURE.md"
+        },
+        {
+            "id": "architecture-preset",
+            "path": "presets/PulsarArchitectureTest.php"
+        },
+        {
+            "id": "changelog",
+            "path": "CHANGELOG.md"
+        },
+        {
+            "id": "ci",
+            "path": ".github/workflows/ci.yml"
+        },
+        {
+            "id": "integration-bootstrap",
+            "path": "tests/Integration/BootstrapIntegrationTest.php"
+        },
+        {
+            "id": "integration-fixture",
+            "path": "tests/Integration/fixture/composer.json"
+        },
+        {
+            "id": "integration-inertia",
+            "path": "tests/Integration/InertiaDeliveryTest.php"
+        },
+        {
+            "id": "readme",
+            "path": "README.md"
+        },
+        {
+            "id": "testing",
+            "path": "TESTING.md"
+        },
+        {
+            "id": "upgrading",
+            "path": "UPGRADING.md"
+        }
+    ]
+}

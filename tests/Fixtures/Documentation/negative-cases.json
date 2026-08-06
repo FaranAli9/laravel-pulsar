@@ -1,0 +1,43 @@
+[
+    {
+        "id": "schema-additional-field",
+        "operation": "set",
+        "path": ["unexpected"],
+        "value": true,
+        "error": "Additional object properties"
+    },
+    {
+        "id": "schema-missing-field",
+        "operation": "unset",
+        "path": ["package", "name"],
+        "error": "required"
+    },
+    {
+        "id": "schema-version",
+        "operation": "set",
+        "path": ["schemaVersion"],
+        "value": 2,
+        "error": "const"
+    },
+    {
+        "id": "schema-wrong-nullability",
+        "operation": "set",
+        "path": ["generators", 0, "layer"],
+        "value": null,
+        "error": "null layer"
+    },
+    {
+        "id": "schema-enum",
+        "operation": "set",
+        "path": ["commands", 0, "category"],
+        "value": "framework",
+        "error": "enum"
+    },
+    {
+        "id": "schema-empty-provenance",
+        "operation": "set",
+        "path": ["types", 0, "evidence"],
+        "value": [],
+        "error": "at least 1 items"
+    }
+]

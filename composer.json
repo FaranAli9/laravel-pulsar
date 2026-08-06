@@ -26,13 +26,14 @@
         "crud",
         "php"
     ],
-    "homepage": "https://github.com/faran/pulsar",
+    "homepage": "https://pulsar-arch.com",
     "bin": [
         "bin/pulsar"
     ],
     "support": {
-        "source": "https://github.com/faran/pulsar",
-        "issues": "https://github.com/faran/pulsar/issues"
+        "source": "https://github.com/FaranAli9/laravel-pulsar",
+        "issues": "https://github.com/FaranAli9/laravel-pulsar/issues",
+        "docs": "https://pulsar-arch.com"
     },
     "autoload": {
         "psr-4": {
@@ -58,16 +59,24 @@
         "symfony/console": "^7.4|^8.0"
     },
     "require-dev": {
+        "composer/semver": "^3.4",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/pint": "^1.29",
+        "opis/json-schema": "^2.6",
         "orchestra/testbench": "^10.0|^11.0",
         "pestphp/pest": "^4.7",
-        "phpstan/phpstan": "^2.2"
+        "phpstan/phpstan": "^2.2",
+        "symfony/yaml": "^7.4|^8.0"
     },
     "scripts": {
         "analyse": "phpstan analyse --no-progress",
+        "docs:manifest": "php tools/documentation-manifest.php generate",
+        "docs:manifest:check": "php tools/documentation-manifest.php check",
         "lint": "pint --test",
-        "test": "pest --configuration=phpunit.xml.dist --testsuite=Pulsar",
+        "test": [
+            "@docs:manifest:check",
+            "pest --configuration=phpunit.xml.dist --testsuite=Pulsar"
+        ],
         "test:coverage": "pest --configuration=phpunit.xml.dist --testsuite=Pulsar --coverage --min=85",
         "test:integration": "pest --configuration=phpunit.xml.dist --testsuite=Integration"
     },
@@ -80,6 +89,11 @@
         },
         "platform": {
             "php": "8.3.0"
+        }
+    },
+    "extra": {
+        "pulsar": {
+            "documentation-repository": "https://github.com/FaranAli9/pulsar-arch.com"
         }
     }
 }
