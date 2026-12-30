@@ -141,6 +141,12 @@ Laravel 12 runs on PHP 8.3 and 8.4; Laravel 13 runs on PHP 8.3, 8.4, and 8.5. Th
 the `Integration` testsuite, keeping framework compatibility separate from the unit coverage
 matrix. The committed `phpunit.xml.dist` defines both suites explicitly.
 
+CI also runs weekly and on manual dispatch. It audits the committed lock, resolves the matching
+Testbench dependencies for each Laravel major, and tests PHP 8.6 separately with the locked
+dependencies. The PHP 8.6 job is exploratory and does not expand the published support matrix.
+When reviewing dependency updates that change the lock or CI workflow, regenerate the manifest
+with `composer docs:manifest` and verify the diff before merging.
+
 ## Adding or changing generators
 
 For each generator:

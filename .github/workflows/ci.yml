@@ -4,9 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 2'
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -27,6 +30,11 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: pcov
           tools: composer:v2
+      - name: Validate and audit locked dependencies
+        if: matrix.php == '8.3'
+        run: |
+          composer validate --strict
+          composer audit --locked
       - run: composer install --prefer-dist --no-interaction --no-progress
       - name: Smoke-test the CLI
         run: |
@@ -70,3 +78,19 @@ jobs:
         run: composer require --dev "orchestra/testbench:${{ matrix.testbench }}" --no-update --no-interaction
       - run: composer update orchestra/testbench --with-all-dependencies --prefer-dist --no-interaction --no-progress
       - run: vendor/bin/pest --configuration=phpunit.xml.dist --testsuite=Integration
+
+  # Check the next runtime separately until the published matrix is expanded.
+  php86:
+    name: PHP 8.6 compatibility with locked dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          coverage: none
+          tools: composer:v2
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: composer check-platform-reqs
+      - run: composer test
+      - run: composer test:integration
