@@ -142,8 +142,10 @@ the `Integration` testsuite, keeping framework compatibility separate from the u
 matrix. The committed `phpunit.xml.dist` defines both suites explicitly.
 
 CI also runs weekly and on manual dispatch. It audits the committed lock, resolves the matching
-Testbench dependencies for each Laravel major, and tests PHP 8.6 separately with the locked
-dependencies. The PHP 8.6 job is exploratory and does not expand the published support matrix.
+Testbench dependencies for each Laravel major, and exercises the checked-out package in a fresh
+Laravel 13 app on PHP 8.6. That smoke test covers installation, service generation and Artisan
+optimization. Pest 4 and the ParaTest versions compatible with the PHP 8.3 lock cannot run the
+full suite on PHP 8.6. The smoke test does not expand the published support matrix.
 When reviewing dependency updates that change the lock or CI workflow, regenerate the manifest
 with `composer docs:manifest` and verify the diff before merging.
 

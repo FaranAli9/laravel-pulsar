@@ -3,7 +3,7 @@
     "schemaVersion": 1,
     "source": {
         "revisionKind": "content-sha256",
-        "revision": "sha256:2b481e015a760826507941764b1ae830ae3ab456d99dd242a320a315d0872ed7",
+        "revision": "sha256:ff002a794dc74dc9a94b80aad4ccd65a13c183468ce814c51ec7ed15cf8a0af5",
         "inputs": [
             ".github/workflows/ci.yml",
             "ARCHITECTURE.md",
