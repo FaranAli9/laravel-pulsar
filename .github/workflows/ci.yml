@@ -4,9 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 4 * * 2'
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -27,11 +30,17 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: pcov
           tools: composer:v2
+      - name: Validate and audit locked dependencies
+        if: matrix.php == '8.3'
+        run: |
+          composer validate --strict
+          composer audit --locked
       - run: composer install --prefer-dist --no-interaction --no-progress
       - name: Smoke-test the CLI
         run: |
           php bin/pulsar --version
           php bin/pulsar ping
+      - run: composer docs:manifest:check
       - run: vendor/bin/pint --test
       - run: vendor/bin/phpstan analyse --no-progress
       - run: vendor/bin/pest --configuration=phpunit.xml.dist --testsuite=Pulsar --coverage --min=85
@@ -69,3 +78,32 @@ jobs:
         run: composer require --dev "orchestra/testbench:${{ matrix.testbench }}" --no-update --no-interaction
       - run: composer update orchestra/testbench --with-all-dependencies --prefer-dist --no-interaction --no-progress
       - run: vendor/bin/pest --configuration=phpunit.xml.dist --testsuite=Integration
+
+  # Check the next runtime separately until the published matrix is expanded.
+  php86:
+    name: Laravel 13 application smoke test / PHP 8.6
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          coverage: none
+          tools: composer:v2
+      # Pest 4 and the PHP 8.3-compatible ParaTest lock cannot run on 8.6.
+      # Install the checked-out package as a consumer would, without its dev tools.
+      - name: Exercise Pulsar in a fresh Laravel application
+        run: |
+          composer create-project laravel/laravel "$RUNNER_TEMP/app" '^13.0' --no-install --no-scripts --no-interaction
+          cd "$RUNNER_TEMP/app"
+          composer config repositories.pulsar path "$GITHUB_WORKSPACE"
+          COMPOSER_MIRROR_PATH_REPOS=1 composer require --dev 'faran/pulsar:*@dev' --prefer-dist --no-interaction --no-progress
+          composer check-platform-reqs
+          php vendor/bin/pulsar ping
+          php vendor/bin/pulsar install
+          php vendor/bin/pulsar make:service Admin
+          php -l app/Providers/PulsarServiceProvider.php
+          php -l app/Pulsar/Services/Admin/Providers/AdminServiceProvider.php
+          php artisan optimize

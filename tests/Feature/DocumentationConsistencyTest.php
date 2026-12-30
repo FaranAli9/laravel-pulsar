@@ -1,36 +1,9 @@
 <?php
 
-describe('Documentation consistency', function () {
-    $expectedCommands = [
-        'install',
-        'make:action',
-        'make:adapter',
-        'make:command',
-        'make:contract',
-        'make:controller',
-        'make:domain',
-        'make:dto',
-        'make:enum',
-        'make:event',
-        'make:exception',
-        'make:job',
-        'make:listener',
-        'make:mailable',
-        'make:model',
-        'make:notification',
-        'make:operation',
-        'make:policy',
-        'make:query',
-        'make:request',
-        'make:resource',
-        'make:service',
-        'make:use-case',
-        'make:value-object',
-        'ping',
-        'publish:context',
-        'publish:skill',
-    ];
+use Faran\Pulsar\Internal\Documentation\CommandExtractor;
+use Faran\Pulsar\Internal\Documentation\Repository;
 
+describe('Documentation consistency', function () {
     $expectedMethods = [
         'Action' => 'execute',
         'Operation' => 'execute',
@@ -86,34 +59,13 @@ describe('Documentation consistency', function () {
     };
 
     it('keeps every published command list aligned with bin/pulsar', function () use (
-        $expectedCommands,
         $projectRoot,
         $readDocumentedCommands,
     ) {
-        $bin = file_get_contents($projectRoot.DIRECTORY_SEPARATOR.'bin'.DIRECTORY_SEPARATOR.'pulsar');
-
-        expect($bin)->not->toBeFalse();
-
-        preg_match_all('/new\s+([A-Z][A-Za-z]+Command)\(\)/', $bin, $matches);
-        $registeredCommands = [];
-
-        foreach (array_unique($matches[1]) as $commandClass) {
-            $commandPath = $projectRoot.DIRECTORY_SEPARATOR.'src'.DIRECTORY_SEPARATOR.'Commands'
-                .DIRECTORY_SEPARATOR.$commandClass.'.php';
-            $commandSource = file_get_contents($commandPath);
-
-            expect($commandSource)->not->toBeFalse();
-
-            $matched = preg_match("/name:\\s*'([^']+)'/", $commandSource, $commandMatch);
-
-            expect($matched)->toBe(1, "Missing AsCommand name in {$commandPath}");
-
-            $registeredCommands[] = $commandMatch[1];
-        }
-
-        sort($registeredCommands);
-
-        expect($registeredCommands)->toBe($expectedCommands);
+        $registeredCommands = array_column(
+            (new CommandExtractor(new Repository($projectRoot)))->definitions(),
+            'name',
+        );
 
         foreach ([
             [$projectRoot.DIRECTORY_SEPARATOR.'README.md', 'Commands Reference'],

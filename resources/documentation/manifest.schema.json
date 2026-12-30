@@ -1,0 +1,600 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://pulsar-arch.com/schemas/documentation-manifest-v1.json",
+    "title": "Pulsar documentation manifest",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "$schema",
+        "schemaVersion",
+        "source",
+        "package",
+        "links",
+        "compatibility",
+        "layers",
+        "workflowMethods",
+        "commands",
+        "generators",
+        "types",
+        "documents"
+    ],
+    "properties": {
+        "$schema": {
+            "const": "./manifest.schema.json"
+        },
+        "schemaVersion": {
+            "const": 1
+        },
+        "source": {
+            "$ref": "#/$defs/source"
+        },
+        "package": {
+            "$ref": "#/$defs/package"
+        },
+        "links": {
+            "$ref": "#/$defs/links"
+        },
+        "compatibility": {
+            "$ref": "#/$defs/compatibility"
+        },
+        "layers": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/layer"
+            }
+        },
+        "workflowMethods": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/workflowMethod"
+            }
+        },
+        "commands": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/command"
+            }
+        },
+        "generators": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/generator"
+            }
+        },
+        "types": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/architecturalType"
+            }
+        },
+        "documents": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/document"
+            }
+        }
+    },
+    "$defs": {
+        "identifier": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9:_-]*$"
+        },
+        "nonEmptyString": {
+            "type": "string",
+            "minLength": 1
+        },
+        "repositoryPath": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?![A-Za-z]:/)(?!.*[\\\\\\x00-\\x1F\\x7F])(?!.*//)(?!.*(?:^|/)(?:\\.|\\.\\.)(?:/|$)).+$"
+        },
+        "httpsUrl": {
+            "type": "string",
+            "minLength": 9,
+            "pattern": "^https://[^@/?#]+(?:/[^?#]*)?$"
+        },
+        "layerId": {
+            "enum": [
+                "service",
+                "domain",
+                "infrastructure"
+            ]
+        },
+        "stringList": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "pathList": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+                "$ref": "#/$defs/repositoryPath"
+            }
+        },
+        "jsonDefault": {
+            "oneOf": [
+                {
+                    "type": [
+                        "string",
+                        "number",
+                        "boolean",
+                        "null"
+                    ]
+                },
+                {
+                    "type": "array",
+                    "items": {
+                        "type": [
+                            "string",
+                            "number",
+                            "boolean",
+                            "null"
+                        ]
+                    }
+                }
+            ]
+        },
+        "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "revisionKind",
+                "revision",
+                "inputs"
+            ],
+            "properties": {
+                "revisionKind": {
+                    "const": "content-sha256"
+                },
+                "revision": {
+                    "type": "string",
+                    "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "inputs": {
+                    "$ref": "#/$defs/pathList"
+                }
+            }
+        },
+        "package": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "name",
+                "version",
+                "php"
+            ],
+            "properties": {
+                "name": {
+                    "$ref": "#/$defs/nonEmptyString"
+                },
+                "version": {
+                    "$ref": "#/$defs/nonEmptyString"
+                },
+                "php": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "constraint",
+                        "minimum"
+                    ],
+                    "properties": {
+                        "constraint": {
+                            "$ref": "#/$defs/nonEmptyString"
+                        },
+                        "minimum": {
+                            "type": "string",
+                            "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+                        }
+                    }
+                }
+            }
+        },
+        "links": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "packageRepository",
+                "issueTracker",
+                "documentationSite",
+                "documentationRepository"
+            ],
+            "properties": {
+                "packageRepository": {
+                    "$ref": "#/$defs/httpsUrl"
+                },
+                "issueTracker": {
+                    "$ref": "#/$defs/httpsUrl"
+                },
+                "documentationSite": {
+                    "$ref": "#/$defs/httpsUrl"
+                },
+                "documentationRepository": {
+                    "$ref": "#/$defs/httpsUrl"
+                }
+            }
+        },
+        "compatibility": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "testedPhpVersions",
+                "laravel",
+                "evidence"
+            ],
+            "properties": {
+                "testedPhpVersions": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "string",
+                        "pattern": "^[0-9]+\\.[0-9]+$"
+                    }
+                },
+                "laravel": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                            "major",
+                            "testbenchConstraint",
+                            "phpVersions"
+                        ],
+                        "properties": {
+                            "major": {
+                                "type": "integer",
+                                "minimum": 1
+                            },
+                            "testbenchConstraint": {
+                                "$ref": "#/$defs/nonEmptyString"
+                            },
+                            "phpVersions": {
+                                "type": "array",
+                                "minItems": 1,
+                                "items": {
+                                    "type": "string",
+                                    "pattern": "^[0-9]+\\.[0-9]+$"
+                                }
+                            }
+                        }
+                    }
+                },
+                "evidence": {
+                    "$ref": "#/$defs/pathList"
+                }
+            }
+        },
+        "layer": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "name",
+                "rootPattern",
+                "evidence"
+            ],
+            "properties": {
+                "id": {
+                    "$ref": "#/$defs/layerId"
+                },
+                "name": {
+                    "enum": [
+                        "Service",
+                        "Domain",
+                        "Infrastructure"
+                    ]
+                },
+                "rootPattern": {
+                    "$ref": "#/$defs/repositoryPath"
+                },
+                "evidence": {
+                    "$ref": "#/$defs/pathList"
+                }
+            }
+        },
+        "workflowMethod": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "type",
+                "method",
+                "stubPath",
+                "evidence"
+            ],
+            "properties": {
+                "type": {
+                    "enum": [
+                        "action",
+                        "operation",
+                        "query",
+                        "use-case"
+                    ]
+                },
+                "method": {
+                    "const": "execute"
+                },
+                "stubPath": {
+                    "$ref": "#/$defs/repositoryPath"
+                },
+                "evidence": {
+                    "$ref": "#/$defs/pathList"
+                }
+            }
+        },
+        "commandArgument": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "name",
+                "description",
+                "mode",
+                "array",
+                "default"
+            ],
+            "properties": {
+                "name": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "mode": {
+                    "enum": [
+                        "required",
+                        "optional"
+                    ]
+                },
+                "array": {
+                    "type": "boolean"
+                },
+                "default": {
+                    "$ref": "#/$defs/jsonDefault"
+                }
+            }
+        },
+        "commandOption": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "name",
+                "description",
+                "shortcuts",
+                "valueMode",
+                "array",
+                "negatable",
+                "default"
+            ],
+            "properties": {
+                "name": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "shortcuts": {
+                    "$ref": "#/$defs/stringList"
+                },
+                "valueMode": {
+                    "enum": [
+                        "none",
+                        "required",
+                        "optional"
+                    ]
+                },
+                "array": {
+                    "type": "boolean"
+                },
+                "negatable": {
+                    "type": "boolean"
+                },
+                "default": {
+                    "$ref": "#/$defs/jsonDefault"
+                }
+            }
+        },
+        "command": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "name",
+                "category",
+                "description",
+                "synopsis",
+                "class",
+                "source",
+                "arguments",
+                "options"
+            ],
+            "properties": {
+                "name": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "category": {
+                    "enum": [
+                        "utility",
+                        "service",
+                        "domain",
+                        "infrastructure",
+                        "publishing"
+                    ]
+                },
+                "description": {
+                    "$ref": "#/$defs/nonEmptyString"
+                },
+                "synopsis": {
+                    "$ref": "#/$defs/nonEmptyString"
+                },
+                "class": {
+                    "$ref": "#/$defs/nonEmptyString"
+                },
+                "source": {
+                    "$ref": "#/$defs/repositoryPath"
+                },
+                "arguments": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/commandArgument"
+                    }
+                },
+                "options": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/commandOption"
+                    }
+                }
+            }
+        },
+        "generator": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "class",
+                "source",
+                "command",
+                "type",
+                "layer",
+                "outputPatterns",
+                "stubPaths",
+                "evidence"
+            ],
+            "properties": {
+                "id": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "class": {
+                    "$ref": "#/$defs/nonEmptyString"
+                },
+                "source": {
+                    "$ref": "#/$defs/repositoryPath"
+                },
+                "command": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "type": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/identifier"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "layer": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/layerId"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "outputPatterns": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/$defs/repositoryPath"
+                    }
+                },
+                "stubPaths": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/repositoryPath"
+                    }
+                },
+                "evidence": {
+                    "$ref": "#/$defs/pathList"
+                }
+            }
+        },
+        "architecturalType": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "name",
+                "layer",
+                "pathPattern",
+                "command",
+                "generator",
+                "workflowMethod",
+                "evidence"
+            ],
+            "properties": {
+                "id": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "name": {
+                    "$ref": "#/$defs/nonEmptyString"
+                },
+                "layer": {
+                    "$ref": "#/$defs/layerId"
+                },
+                "pathPattern": {
+                    "$ref": "#/$defs/repositoryPath"
+                },
+                "command": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/identifier"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "generator": {
+                    "oneOf": [
+                        {
+                            "$ref": "#/$defs/identifier"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "workflowMethod": {
+                    "oneOf": [
+                        {
+                            "const": "execute"
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "evidence": {
+                    "$ref": "#/$defs/pathList"
+                }
+            }
+        },
+        "document": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "id",
+                "path"
+            ],
+            "properties": {
+                "id": {
+                    "$ref": "#/$defs/identifier"
+                },
+                "path": {
+                    "$ref": "#/$defs/repositoryPath"
+                }
+            }
+        }
+    }
+}
