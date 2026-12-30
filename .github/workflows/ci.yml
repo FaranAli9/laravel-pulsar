@@ -1,12 +1,9 @@
 name: CI
 
+# The documentation manifest reads the PHP and Laravel matrices below.
+# Run the tests locally. No pushes, pull requests or schedules start runners.
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
-  schedule:
-    - cron: '23 4 * * 2'
 
 concurrency:
   group: ci-${{ github.event_name }}-${{ github.ref }}

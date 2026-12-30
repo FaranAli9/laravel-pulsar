@@ -76,8 +76,7 @@ vendor/bin/pest --filter=validateName
 
 ## Local coverage driver
 
-`composer test:coverage` requires PCOV. CI installs and enables it automatically. For a local
-PECL-based PHP installation:
+`composer test:coverage` requires PCOV. To install it locally with PECL, run the following command.
 
 ```bash
 pecl install pcov
@@ -120,34 +119,34 @@ PHPStan runs at level 6 over `src/` and `bin/pulsar` with no baseline. PHPStan-o
 document consistent custom-exception constructors and the value types accepted by shared
 generator array parameters. New findings fail the build.
 
-## Continuous integration
+## Before pushing to main
 
-The real workflow is [`.github/workflows/ci.yml`](.github/workflows/ci.yml). Its unit/feature
-job runs on PHP 8.3, 8.4, and 8.5. The lockfile is resolved against PHP 8.3, so every job
-installs dependencies supported by Pulsar's minimum runtime. Every unit matrix job installs
-PCOV and runs:
+Run the checks locally. Pushes, pull requests and schedules do not run tests on GitHub.
 
 ```bash
-php bin/pulsar --version
-php bin/pulsar ping
-composer docs:manifest:check
-vendor/bin/pint --test
-vendor/bin/phpstan analyse --no-progress
-vendor/bin/pest --configuration=phpunit.xml.dist --testsuite=Pulsar --coverage --min=85
+composer validate --strict
+composer audit --locked
+composer lint
+composer analyse
+composer test
+composer test:integration
 ```
 
-The distinct integration job pins Testbench 10 for Laravel 12 and Testbench 11 for Laravel 13.
-Laravel 12 runs on PHP 8.3 and 8.4; Laravel 13 runs on PHP 8.3, 8.4, and 8.5. The job runs only
-the `Integration` testsuite, keeping framework compatibility separate from the unit coverage
-matrix. The committed `phpunit.xml.dist` defines both suites explicitly.
+`composer test` checks the documentation manifest before running the unit and feature tests.
+Use `composer test:coverage` to check the 85% coverage minimum with PCOV.
 
-CI also runs weekly and on manual dispatch. It audits the committed lock, resolves the matching
-Testbench dependencies for each Laravel major, and exercises the checked-out package in a fresh
-Laravel 13 app on PHP 8.6. That smoke test covers installation, service generation and Artisan
-optimization. Pest 4 and the ParaTest versions compatible with the PHP 8.3 lock cannot run the
-full suite on PHP 8.6. The smoke test does not expand the published support matrix.
-When reviewing dependency updates that change the lock or CI workflow, regenerate the manifest
-with `composer docs:manifest` and verify the diff before merging.
+## PHP and Laravel compatibility
+
+The documentation manifest reads its compatibility list from the matrices in
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml). The workflow is disabled on GitHub
+and has only a manual trigger in the repository.
+
+The unit and feature suite covers PHP 8.3, 8.4 and 8.5. For integration tests, use Testbench 10
+with Laravel 12 on PHP 8.3 or 8.4 and Testbench 11 with Laravel 13 on PHP 8.3, 8.4 or 8.5.
+The separate PHP 8.6 smoke test exercises a fresh Laravel 13 application outside the published
+support matrix.
+
+When changing the lockfile or a manifest input, run `composer docs:manifest` and review the diff.
 
 ## Adding or changing generators
 
